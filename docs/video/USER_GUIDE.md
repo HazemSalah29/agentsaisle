@@ -1,10 +1,10 @@
 # Agents Aisle video: user guide
 
-You make a short video with **one command**: type `/video` and say what you want. It makes three kinds of short, each with a tested look, and holds every one to the same quality bar (a strong hook, fast pace, big readable type, real sound design):
+You make a short video with **one skill per kind**: type its command and say what you want. There are three kinds of short, each with a tested look, and every one is held to the same quality bar (a strong hook, fast pace, big readable type, real sound design). Reels have their own skills, one per look (`animate-sketch`, `animate-paper`, `animate-ornament`, `animate-world`, `animate-atmosphere`, `animate-story`); see the Video aisle on the website.
 
-- **Explainer**: an idea, algorithm or API, shown working with code, diagrams and real simulations. `/video explain how a rate limiter saves your API`
-- **Kinetic**: bold words that hit as they are spoken, with full-colour slabs and hard cuts. `/video a 15 second hype short: done beats perfect`
-- **Showcase**: your own app, recorded from a script, with the camera following the action. `/video a showcase of my app at http://localhost:3000`
+- **Explainer**: an idea, algorithm or API, shown working with code, diagrams and real simulations. `/video-explainer how a rate limiter saves your API`
+- **Kinetic**: bold words that hit as they are spoken, with full-colour slabs and hard cuts. `/video-kinetic a 15 second hype short: done beats perfect`
+- **Showcase**: your own app, recorded from a script, with the camera following the action. `/video-showcase my app at http://localhost:3000`
 
 Nothing is uploaded, ever: the last step prepares a pack you post by hand.
 
@@ -18,12 +18,12 @@ Video needs real programs on your computer (Node, FFmpeg, a headless browser), s
    - macOS: `brew install node ffmpeg python`
    - Windows: `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg Python.Python.3.12`
    - Linux: your package manager.
-2. **The skill**: `aisle add video` in the studio folder (or with `--global`).
+2. **The skill**: `aisle add video-explainer`, `aisle add video-kinetic` or `aisle add video-showcase` in the studio folder (or with `--global`). They share their engine, so adding a second one installs only what is missing.
 3. **The Remotion engine**: the first time you ask for a video, Claude writes the engine's `package.json` to `~/.aisle-video/remotion` and shows you two commands to run there: `npm install --no-audit --no-fund` and `npx remotion@4.0.540 browser ensure` (about 350 MB in all). Remotion is free for individuals and companies of up to 3 people; larger companies need a [Remotion company licence](https://www.remotion.dev/license).
 4. **The free voice (Kokoro)**: `pip install kokoro-onnx soundfile`, then download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases) into `~/.aisle-video/kokoro/`. It runs on any laptop CPU. Your own recorded voice needs no setup and sounds better than any synthetic one.
 5. **Optional**: whisper.cpp for measured word times (captions land exactly on the words), and `playwright-core` in `~/.aisle-video` for showcase screen capture.
 
-`/video doctor` lists what is ready and one install line for anything missing. Nothing is ever installed for you.
+The doctor (Claude runs `doctor.mjs`; ask it to "check my video tools") lists what is ready and one install line for anything missing. Nothing is ever installed for you.
 
 ## 3. The studio
 
@@ -48,8 +48,8 @@ Open an empty folder (for example `Documents/AisleVideos`) and ask for a video. 
 
 ## 6. Troubleshooting
 
-- **"The Remotion engine is not ready"**: run the two commands Claude showed you in `~/.aisle-video/remotion`, then `/video doctor`.
-- **"FFmpeg not found"**: run `/video doctor` for the install line.
+- **"The Remotion engine is not ready"**: run the two commands Claude showed you in `~/.aisle-video/remotion`, then ask Claude to check your video tools again.
+- **"FFmpeg not found"**: ask Claude to check your video tools for the install line.
 - **Captions drift a little from the voice**: the word times were estimated. Set up whisper.cpp and Claude re-aligns them.
 - **A render is slow**: drafts are half size and about four times faster; only the final is full size. A 35-second final takes a few minutes on a laptop.
 - **"kokoro not set up"**: see step 4 of the setup, or record the script yourself.
