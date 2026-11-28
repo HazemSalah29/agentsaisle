@@ -7,10 +7,10 @@ import path from "node:path";
 const registry = JSON.parse(
   readFileSync(path.join(__dirname, "..", "public", "registry.json"), "utf8"),
 ) as {
-  skills: Array<{ source: string; partOf?: string }>;
+  skills: Array<{ source: string; partOf?: string; internal?: boolean }>;
 };
-// The catalog shows a library once; its parts are listed on the library's own page.
-const listed = registry.skills.filter((s) => !s.partOf);
+// The catalog hides library parts and support skills; they are listed on the page of the skill that brings them.
+const listed = registry.skills.filter((s) => !s.partOf && !s.internal);
 const TOTAL = listed.length;
 const OFFICIAL = listed.filter((s) => s.source === "official").length;
 

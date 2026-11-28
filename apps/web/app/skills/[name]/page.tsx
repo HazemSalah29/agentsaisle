@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimpleSkillPage } from "../../../components/simple/SimpleSkillPage";
 import { getRepoMeta, getSkillMarkdown, githubTreeUrl } from "../../../lib/github";
-import { libraryOfPart, needsOf } from "../../../lib/library";
+import { libraryOfPart, needsOf, supportOwners } from "../../../lib/library";
 import { getRegistry, getSkill } from "../../../lib/registry";
 
 export const revalidate = 3600;
@@ -71,7 +71,7 @@ export default async function SkillPage({ params }: Props) {
       markdown={markdown}
       facts={facts}
       parts={needsOf(registry, skill)}
-      library={libraryOfPart(registry, skill)}
+      library={libraryOfPart(registry, skill) ?? supportOwners(registry, skill)[0]}
     />
   );
 }

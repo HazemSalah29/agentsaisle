@@ -27,6 +27,14 @@ export function needsOf(index: RegistryIndex, skill: RegistrySkill): RegistrySki
   return [...seen].map((n) => byName.get(n)!).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** The visible skills that bring a support skill with them, in name order. Empty for any other skill. Pure. */
+export function supportOwners(index: RegistryIndex, skill: RegistrySkill): RegistrySkill[] {
+  if (!skill.internal) return [];
+  return index.skills
+    .filter((s) => !s.internal && !s.partOf && needsOf(index, s).some((n) => n.name === skill.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** The library a part belongs to, if any. Pure. */
 export const libraryOfPart = (
   index: RegistryIndex,
