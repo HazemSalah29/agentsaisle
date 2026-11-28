@@ -3,7 +3,7 @@ description: Your 48 hour numbers into the ledger, then lessons into taste.md an
 argument-hint: "[idea note name or post link] (optional, default: every post waiting)"
 ---
 
-# /video reel review
+# reel review
 
 Reads how your posts did two days later, saves the numbers, and turns them into lessons.
 

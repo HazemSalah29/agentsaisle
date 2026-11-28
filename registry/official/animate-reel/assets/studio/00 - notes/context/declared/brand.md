@@ -13,6 +13,6 @@ voice_id:         # The ElevenLabs voice you picked. Empty until you add a voice
 
 # Brand
 
-This file is empty until you run `/video reel start`.
+This file is empty until you run `reel start`.
 
 Claude reads it before every reel, so the reels sound and look like your page.

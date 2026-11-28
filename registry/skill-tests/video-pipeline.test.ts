@@ -11,7 +11,7 @@ type Pipe = {
   pipelineState: (dir: string, installed: Record<string, boolean>) => Step[];
   installedSkills: (root?: string) => Record<string, boolean>;
 };
-const pipe = () => loadScript<Pipe>("video", "scripts/pipeline.mjs");
+const pipe = () => loadScript<Pipe>("video-core", "scripts/pipeline.mjs");
 const ALL = {
   "video-write": true,
   "video-explain": true,
@@ -151,7 +151,7 @@ describe("video pipeline", () => {
 
   it("finds installed sibling skills", async () => {
     const { installedSkills } = await pipe();
-    const root = path.dirname(skillFile("video", "."));
+    const root = path.dirname(skillFile("video-core", "."));
     const found = installedSkills(root);
     expect(found["video-core"]).toBe(true);
     expect(installedSkills(tmp())["video-core"]).toBe(false);
@@ -160,14 +160,14 @@ describe("video pipeline", () => {
   it("prints a short table and a Next line, and exits 2 without a folder", () => {
     const dir = tmp();
     put(dir, "brief.json", "x");
-    const r = spawnSync(process.execPath, [skillFile("video", "scripts/pipeline.mjs"), dir], {
+    const r = spawnSync(process.execPath, [skillFile("video-core", "scripts/pipeline.mjs"), dir], {
       encoding: "utf8",
     });
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("Next: video-write");
     expect(r.stdout.split("\n").length).toBeLessThanOrEqual(40);
     expect(
-      spawnSync(process.execPath, [skillFile("video", "scripts/pipeline.mjs")], {
+      spawnSync(process.execPath, [skillFile("video-core", "scripts/pipeline.mjs")], {
         encoding: "utf8",
       }).status,
     ).toBe(2);

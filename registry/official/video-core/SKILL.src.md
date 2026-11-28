@@ -1,13 +1,13 @@
 ---
 name: video-core
-description: "Part of the video library (loaded by /video, not run directly): check, time and render a video.json to MP4 with the Remotion engine (build.mjs, render, review, credits); holds every scene kind and the look."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): check, time and render a video.json to MP4 with the Remotion engine (build.mjs, render, review, credits); holds every scene kind and the look."
 user-invocable: false
 allowed-tools: Read Write Glob Grep Bash(node *)
 ---
 
 # Video core
 
-The engine under the video library. A project is a folder with a `video.json` (the plan); scripts check it, set scene lengths from the voice, turn it into a film (`assets/film/resolve.mjs`), render the picture with Remotion (`assets/remotion/`), then mix the voice, a music bed and sound effects with ffmpeg. You edit `video.json`; the code draws the frames, so the same file gives the same video. `<skill>` below is the folder that holds this SKILL.md.
+The engine and shared toolbox under the video skills (`video-explainer`, `video-kinetic`, `video-showcase`). Besides the render scripts it holds `scripts/doctor.mjs` (which tools are ready), `scripts/init.mjs` (the studio folder, from `assets/studio/`), `scripts/pipeline.mjs` (what to do next in a project) and `references/craft.md` (the quality bar and score card every video is held to). A project is a folder with a `video.json` (the plan); scripts check it, set scene lengths from the voice, turn it into a film (`assets/film/resolve.mjs`), render the picture with Remotion (`assets/remotion/`), then mix the voice, a music bed and sound effects with ffmpeg. You edit `video.json`; the code draws the frames, so the same file gives the same video. `<skill>` below is the folder that holds this SKILL.md.
 
 ## Use when
 
@@ -18,7 +18,7 @@ The engine under the video library. A project is a folder with a `video.json` (t
 ## Don't use when
 
 - The user wants the script, the voice, a diagram's data or a screen capture. Those are separate skills; do not draw frames by hand.
-- The engine or FFmpeg is missing and the user has not set them up. Run `engine.mjs status` and `/video doctor`; never install anything yourself.
+- The engine or FFmpeg is missing and the user has not set them up. Run `engine.mjs status` and `scripts/doctor.mjs`; never install anything yourself.
 
 ## Steps
 

@@ -1,6 +1,6 @@
 ---
 name: video-explain
-description: "Part of the video library (loaded by /video, not run directly): technical scenes for an explainer: rate-limit simulations, request flows, code with focus or diff, sequence diagrams."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): technical scenes for an explainer: rate-limit simulations, request flows, code with focus or diff, sequence diagrams."
 user-invocable: false
 allowed-tools: Read Write Glob Grep Bash(node *)
 ---

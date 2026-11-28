@@ -21,7 +21,7 @@ Everything lives outside the repo, under `~/.aisle-video` by default.
 
 Without whisper, captions use estimated word times and say so.
 
-`/video doctor` shows which engines are ready.
+`doctor.mjs` (in the video-core skill) shows which engines are ready.
 
 ## What was measured (one machine, one run; not a promise)
 

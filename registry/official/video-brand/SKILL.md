@@ -1,6 +1,6 @@
 ---
 name: video-brand
-description: "Part of the video library (loaded by /video, not run directly): create and check the brand file (colours, font, logo, caption style)."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): create and check the brand file (colours, font, logo, caption style)."
 user-invocable: false
 allowed-tools: Read Write Glob Bash(node *)
 ---

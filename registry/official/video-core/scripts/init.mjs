@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// /video init: creates the studio folder layout. Idempotent: it never overwrites or deletes anything, and it
+// init: creates the studio folder layout. Idempotent: it never overwrites or deletes anything, and it
 // adds lines to .gitignore only when they are missing. Writes only inside the folder it is given.
 // Usage: node init.mjs [folder]   (default: the current folder)
 import {
@@ -91,7 +91,7 @@ function main() {
   console.log(
     capLines(
       [...created.map((c) => `+ ${c}`), ...kept.map((k) => `= ${k} (kept)`)],
-      `Studio ready in ${target}: ${created.length} created, ${kept.length} kept${ignored.length ? `, .gitignore +${ignored.length}` : ""}.\nNext: /video doctor`,
+      `Studio ready in ${target}: ${created.length} created, ${kept.length} kept${ignored.length ? `, .gitignore +${ignored.length}` : ""}.\nNext: run doctor.mjs (in the video-core skill) to see which tools are ready`,
     ),
   );
 }

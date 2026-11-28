@@ -1,6 +1,6 @@
 ---
 name: animate-reel-carousel
-description: "Makes a finished Instagram carousel for the user's page: PNG slides (1080x1440 by default) plus a caption ready to copy. It starts from a topic with a checked source, from the user's own text, from a finished reel, or from a saved template. The user picks a plain, themed or graphic look, and says yes at each stop. Use when the user types /video reel carousel, or says make a carousel, turn this into slides, turn this reel into a carousel, or use my <name> template."
+description: "Makes a finished Instagram carousel for the user's page: PNG slides (1080x1440 by default) plus a caption ready to copy. It starts from a topic with a checked source, from the user's own text, from a finished reel, or from a saved template. The user picks a plain, themed or graphic look, and says yes at each stop. Use when the user types reel carousel, or says make a carousel, turn this into slides, turn this reel into a carousel, or use my <name> template."
 user-invocable: false
 allowed-tools: Read Write Glob Grep Bash(node *) Bash(python3 *) Bash(bash *)
 ---
@@ -81,7 +81,7 @@ Carousel progress:
 7. **After.**
    - Offer to save the look as a template (`<animate-reel-carousel>/references/templates.md`).
    - Write one lesson in `00 - notes/context/observed/taste.md`, under `## Lessons`, as one short line, newest first (the same rule as reels). Keep 30 lessons at most. Merge old ones.
-   - When the user posts and gives the post link (now or in a later chat): add a row to `## Posts` in `00 - notes/ledger.md`: `| YYYY-MM-DD | [[<idea note name>]] | carousel | <link> | <one short note> |`. In the idea note, set `post_url` to the link, `post_date` to the day it went out, and `status: posted`. Write one line in `log.md`: `YYYY-MM-DD | Posted <slug> | 00 - notes/ledger.md, <idea note>`. Tell the user to run `/video reel review` in two days for the numbers.
+   - When the user posts and gives the post link (now or in a later chat): add a row to `## Posts` in `00 - notes/ledger.md`: `| YYYY-MM-DD | [[<idea note name>]] | carousel | <link> | <one short note> |`. In the idea note, set `post_url` to the link, `post_date` to the day it went out, and `status: posted`. Write one line in `log.md`: `YYYY-MM-DD | Posted <slug> | 00 - notes/ledger.md, <idea note>`. Tell the user to run `reel review` in two days for the numbers.
    - When the post is two days old, ask the user for the numbers (or get them the same way as for reels, `<animate-reel>/references/rules.md`, After the user posts). Add a row to `## Stats at 48 h`. Write `N/A` for skip rate and average watch, because a carousel has no watch time.
 
 ## Status values

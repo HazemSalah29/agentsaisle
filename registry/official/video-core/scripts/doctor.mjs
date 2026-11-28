@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// /video doctor: lists which video tools are installed and which hardware tier that allows.
+// doctor: lists which video tools are installed and which hardware tier that allows.
 // Read-only (with --cached it also keeps one small file, ~/.aisle-video/doctor-cache.json, so a studio that was
 // checked in the last day prints one line instead of probing every tool again). Runs only allow-listed programs with a fixed `--version` argument list (no shell), and for
 // API keys it reports "found" or "missing" without ever reading or printing a value.

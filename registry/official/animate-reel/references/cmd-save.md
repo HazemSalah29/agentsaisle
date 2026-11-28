@@ -3,7 +3,7 @@ description: Save a source (a link, an article, a video, a note or a file) and f
 argument-hint: "<link, file, or pasted text>"
 ---
 
-# /video reel save
+# reel save
 
 Saves a source as it is, talks it through with you, then files what it teaches into the right notes.
 

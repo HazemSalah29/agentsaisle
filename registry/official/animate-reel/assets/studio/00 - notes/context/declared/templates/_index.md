@@ -8,6 +8,6 @@ A template keeps the look of a carousel: the colours, fonts, size and style. It 
 
 - Claude saves a template when you say "save this as a template" after a carousel.
 
-- To use one, say "use my calm-dark template" or run `/video reel carousel calm-dark`.
+- To use one, say "use my calm-dark template" or run `reel carousel calm-dark`.
 
 - To drop a template, delete its file.

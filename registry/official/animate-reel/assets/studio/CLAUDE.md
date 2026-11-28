@@ -19,19 +19,19 @@ Match plain words to a helper. The helper files are `agent-*.md` and the command
 
 | The user says | Do this |
 |---|---|
-| "start", "set up my page", "first reel" | `/video reel start` |
-| "what should I do today", "what next" | `/video reel today` (uses the Coach) |
-| "give me ideas", "new ideas", "made-up story about X" | `/video reel ideas` (uses the Idea scout) |
-| "save this", "here is an article / link / note" | `/video reel save` |
-| "how did my post do", "numbers", "review" | `/video reel review` (uses the Coach) |
-| "make this reel", "make idea X" | `/video reel reel` (Script writer, Reel maker, then Caption helper) |
-| "make a carousel", "slides", "turn this reel into a carousel" | `/video reel carousel` (the `animate-reel-carousel` skill) |
+| "start", "set up my page", "first reel" | `reel start` |
+| "what should I do today", "what next" | `reel today` (uses the Coach) |
+| "give me ideas", "new ideas", "made-up story about X" | `reel ideas` (uses the Idea scout) |
+| "save this", "here is an article / link / note" | `reel save` |
+| "how did my post do", "numbers", "review" | `reel review` (uses the Coach) |
+| "make this reel", "make idea X" | `reel reel` (Script writer, Reel maker, then Caption helper) |
+| "make a carousel", "slides", "turn this reel into a carousel" | `reel carousel` (the `animate-reel-carousel` skill) |
 | "write a caption", "Threads post" | Caption helper |
 | "update my kit", "I got an update" | Tell the user to run `aisle update animate-reel`; their notes are never touched. |
 
-The `animate-reel-*` skills do the making. The `animate-reel-carousel` skill makes carousels. If a user says "make a reel" with no command, use `/video reel reel`.
+These are phrases, not slash commands: say one, or type an animate-* skill command (for example `/animate-sketch`) and then the phrase. The `animate-reel-*` skills do the making. The `animate-reel-carousel` skill makes carousels. If a user says "make a reel" with no command, use `reel reel`.
 
-`/video reel reel` means `references/cmd-reel.md` in the `animate-reel` skill, and so on: read that file and follow it.
+`reel reel` means `references/cmd-reel.md` in the `animate-reel` skill, and so on: read that file and follow it.
 
 If nothing fits, ask one numbered question with 2 to 4 choices. Do not guess.
 

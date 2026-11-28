@@ -24,3 +24,7 @@
 - Open with the hook (the surprising or useful thing), give 3 to 7 beats of one idea each, end with the action. 15 to 45 seconds of speech is plenty.
 - Use only the user's facts. If a line needs a number or a claim you were not given, ask or drop the line. Do not write promises ("the best", "#1", "guaranteed").
 - Write for the ear: short sentences, contractions, no parentheses. Punctuation sets the phrasing: a full stop or comma starts a new on-screen phrase.
+
+## Good and bad lines
+
+Good kinetic lines: short words land harder; a question then its answer; numbers; a slab on the turn ("Done beats perfect."). Bad: long words (over 12 letters fill the frame), lists of more than three, anything that needs a diagram (use the explainer).

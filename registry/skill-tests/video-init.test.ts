@@ -11,7 +11,7 @@ type Init = {
   templateFiles: () => string[];
   initStudio: (t: string) => { created: string[]; kept: string[]; ignored: string[] };
 };
-const load = () => loadScript<Init>("video", "scripts/init.mjs");
+const load = () => loadScript<Init>("video-core", "scripts/init.mjs");
 const tmp = () => mkdtempSync(path.join(os.tmpdir(), "video-init-"));
 
 describe("video init", () => {
@@ -56,19 +56,14 @@ describe("video init", () => {
   });
 
   it("ships a studio CLAUDE.md that bans keys in the folder", () => {
-    const md = readFileSync(skillFile("video", "assets/studio/CLAUDE.md"), "utf8");
+    const md = readFileSync(skillFile("video-core", "assets/studio/CLAUDE.md"), "utf8");
     expect(md).toMatch(/Never put API keys in this folder/);
-  });
-
-  it("keeps its helper file identical to video-core's", () => {
-    const read = (skill: string) => readFileSync(skillFile(skill, "scripts/_lib.mjs"), "utf8");
-    expect(read("video")).toBe(read("video-core"));
   });
 
   it("runs as a process, prints a short summary and exits 0 twice", () => {
     const dir = tmp();
     const run = () =>
-      spawnSync("node", [skillFile("video", "scripts/init.mjs"), dir], { encoding: "utf8" });
+      spawnSync("node", [skillFile("video-core", "scripts/init.mjs"), dir], { encoding: "utf8" });
     const a = run();
     expect(a.status).toBe(0);
     expect(a.stdout).toMatch(/Studio ready in .*created, 0 kept/);

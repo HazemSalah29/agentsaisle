@@ -19,6 +19,8 @@ export interface LintFinding {
 
 /** Niche of the core kit, exempt from the `<niche>-<task>` naming rule. */
 export const CORE_NICHE = "core";
+/** The user-facing video skills; every other `video-*` skill is a support skill that only Claude loads. */
+export const VIDEO_FORMATS = new Set(["video-explainer", "video-kinetic", "video-showcase"]);
 export const MAX_LINES = 150;
 export const MAX_DESCRIPTION = 1024;
 export const REQUIRED_SECTIONS = [
@@ -195,26 +197,27 @@ export async function lintSkill(skillDir: string, opts: LintOptions): Promise<Li
   }
 
   // invocation
-  if (/^video-/.test(skill)) {
-    // The video library is one command, `/video`, that Claude directs: its parts are Claude-only.
+  if (VIDEO_FORMATS.has(skill)) {
+    // The three video formats are commands the user types and Claude may also pick.
+    if (frontmatter["user-invocable"] === false || frontmatter["disable-model-invocation"] === true)
+      add(
+        "SKILL.md",
+        "invocation",
+        "the video formats (video-explainer, video-kinetic, video-showcase) must stay invocable by the user and by Claude.",
+      );
+  } else if (/^video-/.test(skill)) {
+    // The support skills behind the formats are loaded by Claude only.
     if (frontmatter["user-invocable"] !== false)
       add(
         "SKILL.md",
         "invocation",
-        "video library parts must set user-invocable: false (users run /video; Claude picks the parts).",
+        "video support skills must set user-invocable: false (users run a format; Claude picks the support skills).",
       );
     if (frontmatter["disable-model-invocation"] === true)
       add(
         "SKILL.md",
         "invocation",
-        "video library parts must stay invocable by Claude: remove disable-model-invocation.",
-      );
-  } else if (skill === "video") {
-    if (frontmatter["user-invocable"] === false || frontmatter["disable-model-invocation"] === true)
-      add(
-        "SKILL.md",
-        "invocation",
-        "the video skill is the one visible command and must stay invocable.",
+        "video support skills must stay invocable by Claude: remove disable-model-invocation.",
       );
   } else if (/^(design|image)-/.test(skill) && frontmatter["disable-model-invocation"] !== true) {
     add(

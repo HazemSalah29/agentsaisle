@@ -16,7 +16,7 @@ Makes a reel for the user's page from a checked source: five steps, each ending 
 
 ## Don't use when
 
-- The user wants an explainer, a kinetic-type short or an app showcase: those are the other `/video` formats.
+- The user wants an explainer, a kinetic-type short or an app showcase: those are `video-explainer`, `video-kinetic` and `video-showcase`.
 - The user wants AI video, AI images, a real person's likeness, a drawn prophet (Islamic pages) or someone else's footage or logo. Say no in one sentence and offer an original alternative.
 - The user wants a video uploaded. Nothing is ever uploaded; the last step gives the file and a caption.
 

@@ -1,13 +1,12 @@
 ---
 name: video-showcase
-description: "Part of the video library (loaded by /video, not run directly): a product showcase from the user's own running app: recorded demo, cursor, device frame, cuts on the beat."
-user-invocable: false
+description: "Make a product showcase video from the user's own running app or site, rendered with Remotion on your own computer: a scripted browser recording with a cursor, a device frame, a camera that follows the action, callouts and cuts on the beat. Use whenever the user wants a demo or walkthrough of their own app or website, or has a screen recording to polish. Don't use for other people's apps or sites, native desktop apps, explainers (video-explainer), kinetic-type shorts (video-kinetic), reels or uploading."
 allowed-tools: Read Write Glob Grep Bash(node *)
 ---
 
 # Video showcase
 
-Turns a demo script into a polished screen demo. The recording, cursor path, camera and ripples all come from one interaction log, so the film shows what really happened. `<skill>` is the folder that holds this SKILL.md; `<video-core>` is the sibling `video-core` skill.
+Turns a demo script into a polished screen demo. The recording, cursor path, camera and ripples all come from one interaction log, so the film shows what really happened. `<skill>` is the folder that holds this SKILL.md; `<video-core>`, `<video-write>`, `<video-voice>`, `<video-qa>`, `<video-publish>` and `<video-brand>` are sibling skills, which you load yourself.
 
 ## Use when
 
@@ -18,17 +17,19 @@ Turns a demo script into a polished screen demo. The recording, cursor path, cam
 
 - The app or site is not theirs. `capture.mjs` records localhost, or an own site with a stated reason; do not work around that.
 - The demo needs a native desktop app, a real mouse cursor or sound from the app. Say it cannot.
-- The user wants an explainer, kids or story video, or another product's look, footage or logo. Offer original work.
+- The user wants an explainer (`video-explainer`), a kinetic-type short (`video-kinetic`), a reel (`animate-*`), or another product's look, footage or logo. Name the right skill or offer original work.
 - The page needs a real password, card or key typed. Use dummy data on a normal field.
 
 ## Steps
 
-1. `node <skill>/scripts/status.mjs <project>` shows what exists and what is next.
-2. Get or write `demo.md` (`references/demo-script.md`). Show it to the user and wait for approval: it drives a browser on their app.
-3. `node <skill>/scripts/capture.mjs --url <app> --script demo.md --out <project>/capture`. If it says the library is missing, give the user its install line and stop; never install it. A failed step names the line to fix.
-4. `node <skill>/scripts/plan.mjs --log capture/interaction-log.json --video capture/capture.webm --out assets/demo.mp4 --into video.json --scene demo --device laptop` (`--device phone` only for a site recorded at a phone size; a wide recording on a 9:16 video gets a taller window that follows the cursor). It writes the narration times (`narrationAt`) from each `say` into the scene. Then add `callouts` to the scene: one per feature, 2 to 4 words, at the time its line starts.
-5. Add title or list scenes for the features, then, if the user has a licensed track, `node <skill>/scripts/beats.mjs --audio <track> --out beats.json --into video.json --snap` (`references/workflow.md`).
-6. `node <video-core>/scripts/check.mjs <project>`, then `render.mjs --draft`; look at one frame per scene before the final render.
+1. First use in a folder: `node <video-core>/scripts/doctor.mjs --cached`; no studio yet: `node <video-core>/scripts/init.mjs`. If the Remotion engine is missing, run `node <video-core>/scripts/engine.mjs setup` and give the user the two lines it prints. Never install anything yourself and never read or ask for an API key. Tell the user the plan in at most three short lines.
+2. `node <skill>/scripts/status.mjs <project>` shows what exists and what is next.
+3. Get or write `demo.md` (`references/demo-script.md`). Show it to the user and wait for approval: it drives a browser on their app.
+4. `node <skill>/scripts/capture.mjs --url <app> --script demo.md --out <project>/capture`. If it says the library is missing, give the user its install line and stop; never install it. A failed step names the line to fix.
+5. `node <skill>/scripts/plan.mjs --log capture/interaction-log.json --video capture/capture.webm --out assets/demo.mp4 --into video.json --scene demo --device laptop` (`--device phone` only for a site recorded at a phone size; a wide recording on a 9:16 video gets a taller window that follows the cursor). It writes the narration times (`narrationAt`) from each `say` into the scene. Then add `callouts` to the scene: one per feature, 2 to 4 words, at the time its line starts.
+6. Add title or list scenes for the features, then, if the user has a licensed track, `node <skill>/scripts/beats.mjs --audio <track> --out beats.json --into video.json --snap` (`references/workflow.md`).
+7. `node <video-core>/scripts/check.mjs <project>`, then `render.mjs --draft`; look at one frame per scene before the final render.
+8. Write the hook and the close as `references/workflow.md` says, then voice (`video-voice`), the final render and `video-qa`. Offer the publish pack (`video-publish`). Never upload.
 
 ## Budget
 

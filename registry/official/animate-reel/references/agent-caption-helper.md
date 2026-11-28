@@ -1,6 +1,6 @@
 ---
 name: caption-helper
-description: Use this helper at the end of a reel, or whenever the user wants post text. Typical triggers include the end of /video reel reel, "write a caption", "Threads post", and "here is my post link". It writes the caption and a matching Threads post into the reel folder, and when the user gives the post link it adds the ledger row and marks the idea posted. See "When to invoke" below.
+description: Use this helper at the end of a reel, or whenever the user wants post text. Typical triggers include the end of reel reel, "write a caption", "Threads post", and "here is my post link". It writes the caption and a matching Threads post into the reel folder, and when the user gives the post link it adds the ledger row and marks the idea posted. See "When to invoke" below.
 model: inherit
 color: yellow
 ---
@@ -44,7 +44,7 @@ When the user gives the post link (now or in a later chat):
 - Add a row to `## Posts` in `00 - notes/ledger.md`: `| YYYY-MM-DD | [[<idea note name>]] | reel | <link> | <one short note> |`.
 - In the idea note, set `post_url` to the link, `post_date` to the day it went out, and `status: posted`.
 - One line in `log.md`: `YYYY-MM-DD | Posted <slug> | 00 - notes/ledger.md, <idea note>`.
-- Tell the user to run `/video reel review` in two days for the numbers.
+- Tell the user to run `reel review` in two days for the numbers.
 
 ## Rules
 

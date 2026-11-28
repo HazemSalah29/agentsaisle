@@ -3,7 +3,7 @@ description: Idea to finished MP4, then the caption. Give an idea, a topic, or a
 argument-hint: "[idea note name | topic | made-up story about X]"
 ---
 
-# /video reel reel
+# reel reel
 
 Makes one reel from start to finish: script, look, storyboard, build, render, then the caption.
 
@@ -15,7 +15,7 @@ Every helper below asks the user at each stop, so do each one here in the chat: 
 
 1. Read `00 - notes/context/observed/taste.md`. Keep its lessons, likes and dislikes in mind at every step.
 2. Read `00 - notes/context/declared/brand.md`.
-3. If `## Posts` in `00 - notes/ledger.md` has a post that is 48 hours old with no row in `## Stats at 48 h`, say so in one line and offer `/video reel review` first. Carry on if the user says no.
+3. If `## Posts` in `00 - notes/ledger.md` has a post that is 48 hours old with no row in `## Stats at 48 h`, say so in one line and offer `reel review` first. Carry on if the user says no.
 4. **Resume.** If a reel folder for this idea already exists in `00 - notes/content/`, read the `status:` in its `script.md`. `topic done` or `blocked`: step 1. `story done`, `looks pitched`, `style done`, `storyboard done` or `delivered`: steps 2 to 5 (the Reel maker's status table says where).
 5. **Voiceover.** If `voice_id` in brand.md is empty, the answer is `voiceover: no`, without asking.
 
