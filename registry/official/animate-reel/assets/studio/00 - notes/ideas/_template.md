@@ -14,7 +14,7 @@ send_to:         # Who this reel is for, or who to send it to.
 risk:            # Anything that could go wrong or offend.
 season:          # A date or season the idea fits, if any.
 slot:            # The posting order, as a whole number: 1, 2, 3 and so on.
-views:          # Views after 48 hours. Filled in by /video reel review.
+views:          # Views after 48 hours. Filled in by reel review.
 shares:         # Shares after 48 hours.
 saves:          # Saves after 48 hours.
 found_by:       # Optional. How the idea was found.

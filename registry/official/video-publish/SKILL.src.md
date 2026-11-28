@@ -1,6 +1,6 @@
 ---
 name: video-publish
-description: "Part of the video library (loaded by /video, not run directly): a per-platform publish pack for a checked video; never uploads and refuses a video that failed QA."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): a per-platform publish pack for a checked video; never uploads and refuses a video that failed QA."
 user-invocable: false
 allowed-tools: Read Write Glob Bash(node *)
 ---

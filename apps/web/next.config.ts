@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    // The old /video skill page now lives in the Video aisle, which explains every video skill.
+    return [{ source: "/skills/video", destination: "/aisles/video", permanent: true }];
+  },
   async headers() {
     return [
       {

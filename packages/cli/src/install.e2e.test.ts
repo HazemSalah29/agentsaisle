@@ -1,7 +1,7 @@
 import type { RegistryIndex } from "@agentsaisle/registry-schema";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { cp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -55,6 +55,9 @@ beforeAll(async () => {
       "skills/part-a/SKILL.md": skillMd("part-a"),
       "skills/part-b/SKILL.md": skillMd("part-b"),
       "skills/badlib/SKILL.md": skillMd("badlib"),
+      "skills/dep-core/SKILL.md": skillMd("dep-core"),
+      "skills/dep-a/SKILL.md": skillMd("dep-a"),
+      "skills/dep-b/SKILL.md": skillMd("dep-b"),
       "skills/shared/scripts/check.mjs": "console.log('checked')\n",
     }),
   );
@@ -83,6 +86,9 @@ beforeAll(async () => {
       { ...skill("part-a", "skills/part-a"), partOf: "lib" },
       { ...skill("part-b", "skills/part-b"), partOf: "lib" },
       { ...skill("badlib", "skills/badlib"), requires: ["mismatch"] },
+      { ...skill("dep-core", "skills/dep-core"), internal: true },
+      { ...skill("dep-a", "skills/dep-a"), dependsOn: ["dep-core"] },
+      { ...skill("dep-b", "skills/dep-b"), dependsOn: ["dep-core"] },
     ],
   };
   const newer: RegistryIndex = {
@@ -486,7 +492,7 @@ describe("aisle CLI (end to end, no network)", () => {
 
     const removed = await aisle(project, ["remove", "lib", "--yes"]);
     expect(removed.code, removed.stderr).toBe(0);
-    expect(removed.stdout).toContain("Removed lib and 2 parts.");
+    expect(removed.stdout).toContain("Removed lib and 2 more.");
     expect((await lock(project)).skills).toEqual({});
     expect(existsSync(path.join(project, ".claude", "skills", "part-a"))).toBe(false);
   });
@@ -497,6 +503,89 @@ describe("aisle CLI (end to end, no network)", () => {
     expect(res.code).toBe(1);
     expect(res.stderr).toContain("not installed, because a part of it failed");
     expect(existsSync(path.join(project, ".claude", "skills", "badlib"))).toBe(false);
+  });
+
+  it("installs only what is missing when a second skill shares a dependency", async () => {
+    const project = await tmpDir();
+    const first = await aisle(project, ["add", "dep-a"]);
+    expect(first.code, first.stderr).toBe(0);
+    expect(first.stdout).toContain("To install: dep-core, dep-a");
+    expect(Object.keys((await lock(project)).skills).sort()).toEqual(["dep-a", "dep-core"]);
+
+    const second = await aisle(project, ["add", "dep-b"]);
+    expect(second.code, second.stderr).toBe(0);
+    expect(second.stdout).toContain("To install: dep-b");
+    expect(second.stdout).toContain("Already installed, left alone: dep-core");
+    expect(second.stdout).not.toContain("Installed dep-core");
+    expect(second.stdout).not.toContain("already exists");
+    expect(Object.keys((await lock(project)).skills).sort()).toEqual([
+      "dep-a",
+      "dep-b",
+      "dep-core",
+    ]);
+  });
+
+  it("hides support skills from list and search and shows what a skill needs", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a"]);
+    const list = await aisle(project, ["list"]);
+    expect(list.stdout).toMatch(/dep-a\s+1\.0\.0\s+\(\+1 parts\)/);
+    expect(list.stdout).not.toMatch(/^dep-core/m);
+    const search = await aisle(project, ["search", "dep"]);
+    expect(search.stdout).toContain("dep-a");
+    expect(search.stdout).not.toMatch(/^dep-core/m);
+    const info = await aisle(project, ["info", "dep-a"]);
+    expect(info.stdout).toContain("Needs:     dep-core");
+  });
+
+  it("removes a skill together with the support skills it brought, but keeps what another skill needs", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a", "dep-b"]);
+    const skills = path.join(project, ".claude", "skills");
+
+    const first = await aisle(project, ["remove", "dep-a", "--yes"]);
+    expect(first.code, first.stderr).toBe(0);
+    expect(first.stdout).toContain("Keeping dep-core: dep-b still needs it.");
+    expect(first.stdout).toContain("Removed dep-a.");
+    expect(existsSync(path.join(skills, "dep-a"))).toBe(false);
+    expect(existsSync(path.join(skills, "dep-core"))).toBe(true);
+
+    const dry = await aisle(project, ["remove", "dep-b", "--dry-run"]);
+    expect(dry.stdout.match(/\[dry-run\]/g)).toHaveLength(2);
+
+    const last = await aisle(project, ["remove", "dep-b", "--yes"]);
+    expect(last.code, last.stderr).toBe(0);
+    expect(last.stdout).toContain("Removed dep-b and 1 more.");
+    expect(existsSync(path.join(skills, "dep-core"))).toBe(false);
+    expect((await lock(project)).skills).toEqual({});
+  });
+
+  it("sweeps support skills left behind by a skill that has left the registry", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a"]);
+    // 'gone' was installed once and is no longer in the registry; dep-core is what it left behind.
+    const skills = path.join(project, ".claude", "skills");
+    await cp(path.join(skills, "dep-a"), path.join(skills, "gone"), { recursive: true });
+    const file = path.join(project, "aisle-lock.json");
+    const lk = JSON.parse(await readFile(file, "utf8"));
+    lk.skills.gone = { ...lk.skills["dep-a"], name: "gone" };
+    delete lk.skills["dep-a"];
+    await rm(path.join(skills, "dep-a"), { recursive: true });
+    await writeFile(file, JSON.stringify(lk));
+    const res = await aisle(project, ["remove", "gone", "--yes"]);
+    expect(res.code, res.stderr).toBe(0);
+    expect(res.stdout).toContain("Removed gone and 1 more.");
+    expect(existsSync(path.join(skills, "dep-core"))).toBe(false);
+  });
+
+  it("installs a dependency again when its folder was deleted", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a"]);
+    await rm(path.join(project, ".claude", "skills", "dep-core"), { recursive: true });
+    const res = await aisle(project, ["add", "dep-b"]);
+    expect(res.code, res.stderr).toBe(0);
+    expect(res.stdout).toContain("To install: dep-core, dep-b");
+    expect(res.stdout).toContain("Installed dep-core@");
   });
 
   it("installs the same part once when two libraries share it", async () => {

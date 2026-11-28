@@ -1,6 +1,6 @@
 ---
 name: video-write
-description: "Part of the video library (loaded by /video, not run directly): write the script, sourced facts, hooks and storyboard for a short video (explain or showcase mode; English or Arabic)."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): write the script, sourced facts, hooks and storyboard for a short video (explain or showcase mode; English or Arabic)."
 user-invocable: false
 allowed-tools: Read Write Glob Grep Bash(node *)
 ---

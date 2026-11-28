@@ -1,6 +1,6 @@
 # Ledger
 
-One row per post, and the numbers 48 hours later. Claude fills in the numbers when you run `/video reel review`.
+One row per post, and the numbers 48 hours later. Claude fills in the numbers when you run `reel review`.
 
 ## Posts
 

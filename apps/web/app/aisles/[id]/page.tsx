@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AisleExplainer, explainable } from "../../../components/AisleExplainer";
 import { BundleCard } from "../../../components/BundleCard";
 import { ElsewhereCard } from "../../../components/ElsewhereCard";
 import { Section } from "../../../components/Section";
@@ -66,6 +67,17 @@ export default async function AislePage({ params }: { params: Promise<{ id: stri
             There are no skills in this aisle yet. A skill only goes on the shelf after it has been
             built and tested, so this one stays empty until then.
           </p>
+        </Section>
+      )}
+
+      {explainable(group.official).length > 0 && (
+        <Section
+          id="explained"
+          number={num()}
+          title="What each one makes"
+          intro="Each skill makes one kind of video. Pick the one that fits, add it, and say what you want."
+        >
+          <AisleExplainer skills={group.official} />
         </Section>
       )}
 

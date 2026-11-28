@@ -175,15 +175,15 @@ describe("lintSkill", () => {
       "skill.meta.yaml": meta7,
     });
     expect(rules(await lint(part))).not.toContain("invocation");
-    const hiddenDirector = await skill("video", {
-      "SKILL.md": `${frontmatter("video", "user-invocable: false\n")}${body()}`,
+    const hiddenFormat = await skill("video-kinetic", {
+      "SKILL.md": `${frontmatter("video-kinetic", "user-invocable: false\n")}${body()}`,
       "skill.meta.yaml": meta7,
     });
-    expect((await lint(hiddenDirector)).find((f) => f.rule === "invocation")?.message).toMatch(
-      /one visible command/,
+    expect((await lint(hiddenFormat)).find((f) => f.rule === "invocation")?.message).toMatch(
+      /video formats .* must stay invocable/,
     );
-    const director = await skill("video", { "skill.meta.yaml": meta7 });
-    expect(rules(await lint(director))).not.toContain("invocation");
+    const format = await skill("video-kinetic", { "skill.meta.yaml": meta7 });
+    expect(rules(await lint(format))).not.toContain("invocation");
   });
 
   it("rule 8: references stay one level deep", async () => {

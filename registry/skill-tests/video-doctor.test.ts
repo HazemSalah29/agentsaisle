@@ -15,7 +15,7 @@ interface Doctor {
 
 let d: Doctor;
 beforeAll(async () => {
-  d = await loadScript<Doctor>("video", "scripts/doctor.mjs");
+  d = await loadScript<Doctor>("video-core", "scripts/doctor.mjs");
 });
 
 const all = (found: boolean, over: Tools = {}): Tools => ({
@@ -70,7 +70,7 @@ describe("video doctor", () => {
   it("needs no API key and never prints one", { timeout: 60_000 }, () => {
     const secret = "sk-canary-1234567890";
     expect(d.KEY_NAMES).toEqual([]);
-    const run = spawnSync("node", [skillFile("video", "scripts/doctor.mjs")], {
+    const run = spawnSync("node", [skillFile("video-core", "scripts/doctor.mjs")], {
       encoding: "utf8",
       env: { ...process.env, KLING_API_KEY: secret },
     });
@@ -183,7 +183,7 @@ describe("doctor capture line", () => {
     const os = await import("node:os");
     const path = await import("node:path");
     const { captureLine } = await loadScript<{ captureLine(home: string): string }>(
-      "video",
+      "video-core",
       "scripts/doctor.mjs",
     );
     const home = mkdtempSync(path.join(os.tmpdir(), "video-pw-"));
@@ -201,7 +201,7 @@ describe("video doctor cache", () => {
   it("answers in one line when the last check is under a day old and was not 'not ready'", async () => {
     const { cachedLine } = await loadScript<{
       cachedLine: (c: unknown, now?: number) => string | null;
-    }>("video", "scripts/doctor.mjs");
+    }>("video-core", "scripts/doctor.mjs");
     const now = Date.parse("2026-11-02T12:00:00Z");
     const at = (h: number) => new Date(now - h * 3_600_000).toISOString();
     expect(cachedLine({ at: at(3), tier: "ready" }, now)).toContain("tier ready");

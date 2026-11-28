@@ -1,4 +1,4 @@
-version: 0.2.0
+version: 0.3.0
 category: [video]
 clients: [claude-code]
 runs_scripts: true
@@ -11,4 +11,27 @@ permissions:
   runs_scripts: true
   network: false
   needs_api_keys: []
-part_of: video
+depends_on:
+  - video-core
+  - video-voice
+  - video-qa
+  - video-publish
+  - video-brand
+can_do:
+  - "Make a kinetic-type short where bold words hit as they are spoken, with slash and shatter cuts"
+  - "Write the lines from your topic, or use your own script, and never invent a number or quote"
+  - "Voice it locally for free (Kokoro) or use your own recording, with a music bed and sound effects"
+  - "Check the result, then prepare it for YouTube Shorts, Reels, TikTok or LinkedIn (nothing is uploaded)"
+setup:
+  - title: "Set up the Remotion engine once"
+    text: "The first time, the skill writes the engine's package.json to ~/.aisle-video/remotion and shows two commands to run there: npm install, then npx remotion@4.0.540 browser ensure (about 350 MB in all). Remotion is free for individuals and companies of up to 3 people; larger companies need a Remotion company licence."
+  - title: "Add the free voice"
+    text: "pip install kokoro-onnx soundfile, then put kokoro-v1.0.onnx and voices-v1.0.bin (from the kokoro-onnx GitHub releases) in ~/.aisle-video/kokoro. The doctor shows what is ready. Your own recording works too, with no setup."
+friendly:
+  headline: "Words that hit."
+  intro: "Give a topic or a few lines. Big bold words pop on screen in time with the voice, with fast cuts and sound."
+  ideas:
+    - title: "Words that hit"
+      text: "Big bold words that pop on screen in time with the voice."
+      say: "Make a punchy video: three reasons to start before you are ready"
+  firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."

@@ -234,14 +234,14 @@ The CLI shows it as **unverified** and asks before it copies anything.
 
 ### Aisles
 
-| Aisle                     | What is on the shelf                                                                                                              |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Baseline**              | Core working habits: plan, implement, explore, review, edit, commit, verify, plus code quality, web performance and web security. |
-| **Web design**            | Two design kits with real components (below).                                                                                     |
-| **Frontend**              | Web performance and related skills.                                                                                               |
-| **Database**              | Schema design, migrations, query tuning and seed data.                                                                            |
-| **Testing and debugging** | Writing tests, fixing failing tests, reading logs and stack traces.                                                               |
-| **Video**                 | One command, `/video`: explainer, kinetic-type or app showcase shorts, rendered with Remotion. `aisle add video` installs it.     |
+| Aisle                     | What is on the shelf                                                                                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Baseline**              | Core working habits: plan, implement, explore, review, edit, commit, verify, plus code quality, web performance and web security.                                                                                      |
+| **Web design**            | Two design kits with real components (below).                                                                                                                                                                          |
+| **Frontend**              | Web performance and related skills.                                                                                                                                                                                    |
+| **Database**              | Schema design, migrations, query tuning and seed data.                                                                                                                                                                 |
+| **Testing and debugging** | Writing tests, fixing failing tests, reading logs and stack traces.                                                                                                                                                    |
+| **Video**                 | Three shorts rendered with Remotion (`video-explainer`, `video-kinetic`, `video-showcase`) and six reel looks (`animate-sketch`, `-paper`, `-ornament`, `-world`, `-atmosphere`, `-story`). Add only the ones you use. |
 
 ### Kits
 

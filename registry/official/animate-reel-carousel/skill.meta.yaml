@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.1.1
 category: [video]
 clients: [claude-code]
 niche: animate
@@ -11,4 +11,4 @@ permissions:
   runs_scripts: true
   network: false
   needs_api_keys: []
-part_of: video
+internal: true

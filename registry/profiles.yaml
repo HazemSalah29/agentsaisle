@@ -11,8 +11,8 @@ profiles:
     skills: [edit, brand-guidelines]
   - id: video
     name: Video
-    description: Make any video by describing it. Type /video and say what you want; Claude picks the tools.
-    skills: [video]
+    description: Make a short video by describing it. Explainers, kinetic-type shorts and app showcases, rendered on your own computer.
+    skills: [video-explainer, video-kinetic, video-showcase]
   - id: media
     name: Media
     description: Design and brand work. This bundle grows as video and image skills are added.

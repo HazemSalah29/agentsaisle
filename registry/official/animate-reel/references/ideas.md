@@ -87,7 +87,7 @@ The opening · The middle · Moving between scenes · The payoff · The ending �
 
 ## Style recipes
 
-The menu of styles lives in [style-index.md](style-index.md). Pick one, mix two, or invent a new one.
+The menu of styles lives in the family skills; [style-index.md](style-index.md) says where. Pick one, mix two, or invent a new one.
 
 ## Story shapes
 

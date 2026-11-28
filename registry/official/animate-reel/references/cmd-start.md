@@ -3,11 +3,11 @@ description: Brand interview, then your first reel. Run once after setup, or aga
 argument-hint: "(no arguments, it asks you)"
 ---
 
-# /video reel start
+# reel start
 
 A short talk that fills in your page details, then makes your first reel right away as proof.
 
-Every "run `/video reel <name>`" below means: read `<animate-reel>/references/cmd-<name>.md` and follow it.
+Every "run `reel <name>`" below means: read `<animate-reel>/references/cmd-<name>.md` and follow it.
 
 ## 0. Check first
 
@@ -48,27 +48,27 @@ Short and plain, one part per message, and the user can stop at any time:
 
 1. **Your boards.** Open `01 - dashboards/Home.md` in Obsidian. Name the seven boards in one line each.
 2. **Your notes.** Ideas live in `00 - notes/ideas/`, reels in `00 - notes/content/`, finished videos in `03 - export/`, and your posts and numbers in `00 - notes/ledger.md`.
-3. **Saving things.** Paste a link or a note and say "save this". Claude files what it learned (`/video reel save`).
-4. **Taste.** After each reel Claude asks what worked and keeps one lesson in `taste.md`. After you post, `/video reel review` turns your numbers into lessons.
-5. **Your day.** `/video reel today` shows what to make next, what is due and what to review.
+3. **Saving things.** Paste a link or a note and say "save this". Claude files what it learned (`reel save`).
+4. **Taste.** After each reel Claude asks what worked and keeps one lesson in `taste.md`. After you post, `reel review` turns your numbers into lessons.
+5. **Your day.** `reel today` shows what to make next, what is due and what to review.
 
 ## 4. Your first reel
 
 1. Ask with buttons: "Give me 3 ideas" (recommended) or "I have a topic".
 2. **3 ideas:** read `<animate-reel>/references/agent-idea-scout.md` and do its job here, for 3 ideas only. **Own topic:** write one idea note for it the same way.
-3. The user picks one. Run `/video reel reel` on it.
+3. The user picks one. Run `reel reel` on it.
 
 ## 5. After the first reel
 
 Only now, offer two extras, one question with buttons, both optional:
 
-- **Zernio**, to schedule posts and pull your numbers on its own (the first 2 accounts are free). It is a connector the user adds in Claude themselves from zernio.com, then signs in and connects Instagram. Claude installs nothing and never types a key or password. Without Zernio, `/video reel review` reads a screenshot instead.
+- **Zernio**, to schedule posts and pull your numbers on its own (the first 2 accounts are free). It is a connector the user adds in Claude themselves from zernio.com, then signs in and connects Instagram. Claude installs nothing and never types a key or password. Without Zernio, `reel review` reads a screenshot instead.
 - **A voiceover voice** (ElevenLabs). Tell the user in plain words:
   1. **Get your key.** Make an account at elevenlabs.io, open your profile, "API Keys", and make a new key. If your page earns money, you need a paid plan: the free plan does not allow that use.
   2. **Set it yourself.** Add `ELEVENLABS_API_KEY` to your own shell profile or system environment, then close and reopen Claude. The key never goes in the chat, and Claude never asks for it, reads it or writes it anywhere. To check it, only test that the variable is set, never show it.
   3. **Pick a voice.** List the user's ElevenLabs voices (the voiceover part of `<animate-reel>/references/sound.md`), describe two or three, and let the user pick. Write its id to `voice_id` in brand.md. From then on, each reel asks "Voiceover, yes or no?"
 
-End with one line: "Run `/video reel today` any day to see what to do next."
+End with one line: "Run `reel today` any day to see what to do next."
 
 ## Rules
 

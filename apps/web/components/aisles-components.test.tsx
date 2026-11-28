@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Badge } from "./Badge";
+import { AisleExplainer, explainable } from "./AisleExplainer";
 import { ElsewhereCard } from "./ElsewhereCard";
 
 describe("Badge", () => {
@@ -37,5 +38,34 @@ describe("ElsewhereCard", () => {
   it("never offers an install command", () => {
     const html = renderToStaticMarkup(<ElsewhereCard entry={entry} />);
     expect(html).not.toMatch(/npx|aisle add|install/i);
+  });
+});
+
+describe("AisleExplainer", () => {
+  const sk = (name: string, extra: Record<string, unknown> = {}) =>
+    ({ name, ...extra }) as unknown as import("@agentsaisle/registry-schema").RegistrySkill;
+  const friendly = {
+    headline: "Words that hit.",
+    intro: "Big bold words pop in time with the voice.",
+    ideas: [{ title: "T", text: "x", say: "Make a punchy video" }],
+  };
+
+  it("lists only skills that explain themselves and are not support skills", () => {
+    const skills = [
+      sk("video-kinetic", { friendly }),
+      sk("video-core", { friendly, internal: true }),
+      sk("plain"),
+    ];
+    expect(explainable(skills).map((s) => s.name)).toEqual(["video-kinetic"]);
+  });
+
+  it("shows what it makes, a phrase to try and the add command", () => {
+    const html = renderToStaticMarkup(
+      <AisleExplainer skills={[sk("video-kinetic", { friendly })]} />,
+    );
+    expect(html).toContain("Words that hit.");
+    expect(html).toContain("Make a punchy video");
+    expect(html).toContain("npx @agentsaisle/cli add video-kinetic");
+    expect(html).toContain('href="/skills/video-kinetic"');
   });
 });

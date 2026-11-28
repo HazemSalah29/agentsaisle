@@ -1,4 +1,4 @@
-version: 0.2.0
+version: 0.3.0
 category: [video]
 clients: [claude-code]
 runs_scripts: true
@@ -11,4 +11,30 @@ permissions:
   runs_scripts: true
   network: false
   needs_api_keys: []
-part_of: video
+depends_on:
+  - video-core
+  - video-voice
+  - video-qa
+  - video-publish
+  - video-brand
+  - video-write
+can_do:
+  - "Make a showcase of your own app: a scripted recording with a camera that follows the action"
+  - "Add a cursor, a device frame, callouts and cuts on the beat of your own licensed track"
+  - "Voice it locally for free (Kokoro) or use your own recording"
+  - "Check the result, then prepare it for YouTube Shorts, Reels, TikTok or LinkedIn (nothing is uploaded)"
+setup:
+  - title: "Set up the Remotion engine once"
+    text: "The first time, the skill writes the engine's package.json to ~/.aisle-video/remotion and shows two commands to run there: npm install, then npx remotion@4.0.540 browser ensure (about 350 MB in all). Remotion is free for individuals and companies of up to 3 people; larger companies need a Remotion company licence."
+  - title: "Add the free voice"
+    text: "pip install kokoro-onnx soundfile, then put kokoro-v1.0.onnx and voices-v1.0.bin (from the kokoro-onnx GitHub releases) in ~/.aisle-video/kokoro. The doctor shows what is ready. Your own recording works too, with no setup."
+  - title: "For the recording, install Playwright"
+    text: "Showcase records your app in a browser with Playwright (npm i -g playwright, then npx playwright install chromium). The skill checks for it and gives the line if it is missing; it installs nothing itself."
+friendly:
+  headline: "Show off your app."
+  intro: "Point it at your running app or site. Claude records a scripted walk-through and turns it into a polished demo video."
+  ideas:
+    - title: "Show off your app"
+      text: "A recorded walk-through of your own app or website, with a moving camera."
+      say: "Make a demo video of my website"
+  firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."

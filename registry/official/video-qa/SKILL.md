@@ -1,6 +1,6 @@
 ---
 name: video-qa
-description: "Part of the video library (loaded by /video, not run directly): check a rendered video: format, loudness, black/idle/fast/swap, flashing, margins, captions, licences; makes a contact sheet. Run before anything ships."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): check a rendered video: format, loudness, black/idle/fast/swap, flashing, margins, captions, licences; makes a contact sheet. Run before anything ships."
 user-invocable: false
 allowed-tools: Read Write Glob Bash(node *)
 ---

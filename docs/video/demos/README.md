@@ -10,7 +10,7 @@ Three shorts made by the library on a laptop CPU with the free tier (Kokoro voic
 
 ## Reproduce
 
-From a studio folder with the skills installed and the engine and Kokoro set up (`/video doctor`):
+From a studio folder with the skills installed and the engine and Kokoro set up (`doctor.mjs` in the video-core skill):
 
 ```
 # explainer and kinetic: voice, word times, scene lengths, render

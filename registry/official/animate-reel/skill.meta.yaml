@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 category: [video]
 clients: [claude-code]
 niche: animate
@@ -21,13 +21,26 @@ can_do:
   - "Keep a notes folder that learns your taste after every reel and suggests what to make next"
 setup:
   - title: "Install the skill"
-    text: "Run the install command above. It also installs the sound packs (about 85 MB in all) and the step skills. Open Claude Desktop (Code tab, Local) or Claude Code in an empty folder and type /video reel."
+    text: "Run the install command above. It also installs the sound packs (about 85 MB in all) and the step skills. Open Claude Desktop (Code tab, Local) or Claude Code in an empty folder and type the command of a look skill (for example /animate-sketch)."
   - title: "Install the tools it needs"
-    text: "ffmpeg, Google Chrome, Node 18+, Python 3 with numpy, scipy and pillow (pip install numpy scipy pillow), and Playwright (npm i -g playwright). /video reel checks for them and lists only what is missing; it installs nothing itself."
+    text: "ffmpeg, Google Chrome, Node 18+, Python 3 with numpy, scipy and pillow (pip install numpy scipy pillow), and Playwright (npm i -g playwright). The reel checks for them and lists only what is missing; it installs nothing itself."
   - title: "Tell it about your page"
     text: "The first run asks a few short questions (name, handle, niche, voice, colours, the one word you ask people to comment) and saves them in 00 - notes/context/declared/brand.md. You can edit that file any time."
   - title: "Optional: a voiceover voice"
     text: "Make an ElevenLabs key and set ELEVENLABS_API_KEY in your own shell or system environment. The key never goes in the chat. Without it, reels use sound effects over a calm bed and no voice."
   - title: "Optional: Obsidian"
     text: "Open the studio folder as a vault in Obsidian to read your idea boards and notes. The reels work without it."
-part_of: video
+internal: true
+depends_on:
+  - animate-reel-topic
+  - animate-reel-story
+  - animate-reel-style
+  - animate-reel-storyboard
+  - animate-reel-build
+  - animate-reel-parable
+  - animate-reel-carousel
+  - animate-reel-sounds
+  - animate-reel-sfx-1
+  - animate-reel-sfx-2
+  - animate-reel-sfx-3
+  - animate-reel-sfx-4

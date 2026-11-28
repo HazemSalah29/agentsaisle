@@ -3,7 +3,7 @@ description: New reel ideas into your ideas folder, real lessons and made-up sto
 argument-hint: "[how many] [theme, or made-up story about X]"
 ---
 
-# /video reel ideas
+# reel ideas
 
 Finds new reel ideas and saves one note per idea in `00 - notes/ideas/`.
 
@@ -17,4 +17,4 @@ Read `<animate-reel>/references/agent-idea-scout.md` and do its job with this in
 4. It writes every note from `00 - notes/ideas/_template.md` with every key filled, and adds a line to `log.md`.
 5. It shows the list with a score and one pick.
 
-End with a numbered choice: make the pick now (`/video reel reel`), more ideas, or done.
+End with a numbered choice: make the pick now (`reel reel`), more ideas, or done.

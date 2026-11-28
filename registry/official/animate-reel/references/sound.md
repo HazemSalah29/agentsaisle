@@ -117,7 +117,7 @@ Optional, like the moves in ideas.md.
 
 Use it only when the reel needs it. It costs credits, so say what you will generate and how long it is, and wait for a yes before each paid call.
 
-- **Access:** write a short Python script that reads `ELEVENLABS_API_KEY` from the user's shell and calls the ElevenLabs API, and run it with `python3 -I`. Never type, print or store a key yourself. If the key is not set, `/video reel start` step 5 saves it. Pick from the SFX Kit first; generate only when the kit lacks a sound the script needs.
+- **Access:** write a short Python script that reads `ELEVENLABS_API_KEY` from the user's shell and calls the ElevenLabs API, and run it with `python3 -I`. Never type, print or store a key yourself. If the key is not set, `reel start` step 5 saves it. Pick from the SFX Kit first; generate only when the kit lacks a sound the script needs.
 - **A looping bed** when sea, rain, wind, birds and crickets do not fit the scene: Sound Effects v2 (`eleven_text_to_sound_v2`) with `loop: true`, up to 30 s (for example night wind over sand, a courtyard fountain). About 40 credits a second. Save it in the reel folder as `<name>.m4a` so `bed.txt` can name it (never inside `.claude/`: an update replaces that folder), and keep it quiet like the other beds.
 - **One missing foley sound** when the SFX Kit has nothing close (mushaf pages, sand through fingers, a lantern flame). Unpitched sounds only.
 - **Voiceover:** the story is narrated in English by a warm, human-sounding voice when the reel suits a voice. When the Arabic comes:

@@ -3,7 +3,7 @@ description: What to do today. The make-next pick, what is due to post, and what
 argument-hint: "(no arguments)"
 ---
 
-# /video reel today
+# reel today
 
 A short daily view. Three lists, then one choice.
 
@@ -25,9 +25,9 @@ Show each list as a small table. Leave out a list that is empty, and say "Nothin
 
 One numbered question only, with buttons, the best one marked. Ask nothing else in this reply:
 
-1. Make the pick now (`/video reel reel`).
-2. Review the waiting posts (`/video reel review`).
-3. New ideas (`/video reel ideas`).
+1. Make the pick now (`reel reel`).
+2. Review the waiting posts (`reel review`).
+3. New ideas (`reel ideas`).
 4. Nothing today.
 
 Keep the whole reply short. No em dashes.

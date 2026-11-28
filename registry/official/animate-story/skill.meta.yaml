@@ -1,0 +1,36 @@
+version: 0.1.0
+category: [video]
+clients: [claude-code]
+niche: animate
+kind: quality
+tier: specialty
+runs_scripts: true
+permissions:
+  tools: [Read, Write, Glob, Grep, Bash]
+  writes_files: true
+  runs_scripts: true
+  network: true
+  needs_api_keys: []
+depends_on:
+  - animate-reel
+can_do:
+  - "Make a reel with faceless characters that act, in four lit looks"
+  - "Write a made-up story (parable) that acts out one lesson from a checked source"
+  - "Check every fact on its primary page, then storyboard, build, mix sound and run the checks"
+setup:
+  - title: "Install the skill"
+    text: "Run the install command above. It also installs the shared reel kit, its step skills and the sound packs (about 85 MB) once; a second reel skill reuses them. Open Claude Desktop (Code tab, Local) or Claude Code in an empty folder and type the skill's command."
+  - title: "Install the tools it needs"
+    text: "ffmpeg, Google Chrome, Node 18+, Python 3 with numpy, scipy and pillow (pip install numpy scipy pillow), and Playwright (npm i -g playwright). The reel checks for them and lists only what is missing; it installs nothing itself."
+  - title: "Tell it about your page"
+    text: "The first run asks a few short questions (name, handle, niche, voice, colours) and saves them in 00 - notes/context/declared/brand.md. You can edit that file any time."
+  - title: "Optional: a voiceover voice"
+    text: "Make an ElevenLabs key and set ELEVENLABS_API_KEY in your own shell or system environment. The key never goes in the chat. Without it, reels use sound effects over a calm bed and no voice."
+friendly:
+  headline: "Reels with characters and stories"
+  intro: "Faceless characters in lit worlds, or a made-up story with one lesson, as an animated reel with sound."
+  ideas:
+    - title: "Act out a lesson as a short story"
+      text: "One idea, one look, with sound and a caption ready to post."
+      say: "Make a parable reel about patience"
+  firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."

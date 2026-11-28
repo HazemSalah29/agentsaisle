@@ -38,9 +38,9 @@ For a graphic deck, `slides` still lists every slide with its text, because the 
 
 ### Styles
 
-Pitch 2 or 3 styles that differ in kind, not only in colour, from `<animate-reel>/references/style-index.md`. A user can also describe a look in their own words. Then you build it from the nearest recipes.
+Pitch 2 or 3 styles that differ in kind, not only in colour, from the installed families (`<animate-reel>/references/style-index.md` says where). A user can also describe a look in their own words. Then you build it from the nearest recipes.
 
-For each pick, draw the cover as one still, starting from the style's working page in `<animate-reel>/assets/styles/`. Never start from a blank page, because quick sketches from zero look like clip art. Put each trial in `looks/<style>/` inside the work folder: a `deck.json` with one slide and `slides/01.html`. Render it with `slides.mjs` into the same `looks/<style>/` folder. Show the stills side by side, with a pick.
+For each pick, draw the cover as one still, starting from the style's working page in `<family>/assets/styles/`. Never start from a blank page, because quick sketches from zero look like clip art. Put each trial in `looks/<style>/` inside the work folder: a `deck.json` with one slide and `slides/01.html`. Render it with `slides.mjs` into the same `looks/<style>/` folder. Show the stills side by side, with a pick.
 
 A slide is a still image. Draw one moment of the style. Do not play its motion. The style pages show `@YOURPAGE`. Change it to `handle` from brand.md.
 

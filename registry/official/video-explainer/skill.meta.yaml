@@ -1,0 +1,39 @@
+version: 0.1.0
+category: [video]
+clients: [claude-code]
+runs_scripts: true
+niche: video
+kind: quality
+tier: specialty
+permissions:
+  tools: [Read, Write, Glob, Grep, Bash]
+  writes_files: true
+  runs_scripts: true
+  network: false
+  needs_api_keys: []
+depends_on:
+  - video-core
+  - video-voice
+  - video-qa
+  - video-publish
+  - video-brand
+  - video-write
+  - video-explain
+can_do:
+  - "Explain an idea, algorithm or API in a 30 to 45 second short, with real code, diagrams and simulations"
+  - "Write the hook and script to a short-form quality bar, then review each draft against a score card"
+  - "Voice it locally for free (Kokoro), with burned captions, an original music bed and sound effects"
+  - "Check the result, then prepare it for YouTube Shorts, Reels, TikTok or LinkedIn (nothing is uploaded)"
+setup:
+  - title: "Set up the Remotion engine once"
+    text: "The first time, the skill writes the engine's package.json to ~/.aisle-video/remotion and shows two commands to run there: npm install, then npx remotion@4.0.540 browser ensure (about 350 MB in all). Remotion is free for individuals and companies of up to 3 people; larger companies need a Remotion company licence."
+  - title: "Add the free voice"
+    text: "pip install kokoro-onnx soundfile, then put kokoro-v1.0.onnx and voices-v1.0.bin (from the kokoro-onnx GitHub releases) in ~/.aisle-video/kokoro. The doctor shows what is ready. Your own recording works too, with no setup."
+friendly:
+  headline: "Explain something. Get it made."
+  intro: "Say what you want explained. Claude writes it, shows the idea working with animated pictures, adds the voice and hands you a finished video."
+  ideas:
+    - title: "Explain something"
+      text: "A short video that makes one idea easy to get, with animated pictures and a voice."
+      say: "Make a short video explaining how email works"
+  firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."

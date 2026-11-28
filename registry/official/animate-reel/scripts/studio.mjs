@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// /video reel: sets up the reel studio folder and checks the tools a reel needs. It installs nothing.
+// reel: sets up the reel studio folder and checks the tools a reel needs. It installs nothing.
 //   node studio.mjs init [folder]    copy assets/studio into the folder; never overwrites a file (default: current folder)
 //   node studio.mjs doctor           one line per missing tool, or "all ready"; prints what to install, never installs
 // Writes only inside the folder it is given. Runs only fixed `--version` style probes of known programs.

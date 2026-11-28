@@ -6,6 +6,7 @@ import {
   buildRegistry,
   createShaResolver,
   fetchTagIndex,
+  dependencyProblems,
   libraryProblems,
   remoteTagSha,
   type SkillFetcher,
@@ -492,5 +493,41 @@ describe("aisles.yaml and elsewhere.yaml", () => {
         sk("leaf", { partOf: "mid" }),
       ]).join("\n"),
     ).toMatch(/cannot nest|cannot also require/);
+  });
+
+  it("checks depends_on: known skills, no parts, no self, no cycle", () => {
+    const sk = (name: string, o: Record<string, unknown> = {}) => ({
+      name,
+      source: "official",
+      ...o,
+    });
+    expect(
+      dependencyProblems([
+        sk("a", { dependsOn: ["core"] }),
+        sk("b", { dependsOn: ["core"] }),
+        sk("core"),
+      ]),
+    ).toEqual([]);
+    expect(dependencyProblems([sk("a", { dependsOn: ["ghost"] })])[0]).toContain(
+      "not an official skill",
+    );
+    expect(dependencyProblems([sk("a", { dependsOn: ["a"] })])[0]).toContain("names itself");
+    expect(
+      dependencyProblems([
+        sk("a", { dependsOn: ["p"] }),
+        sk("p", { partOf: "lib" }),
+        sk("lib", { requires: ["p"] }),
+      ])[0],
+    ).toContain("part of");
+    expect(
+      dependencyProblems([sk("p", { partOf: "lib", dependsOn: ["x"] }), sk("x")])[0],
+    ).toContain("cannot set depends_on");
+    expect(
+      dependencyProblems([
+        sk("a", { dependsOn: ["b"] }),
+        sk("b", { dependsOn: ["c"] }),
+        sk("c", { dependsOn: ["a"] }),
+      ]).join("\n"),
+    ).toMatch(/forms a cycle \(a -> b -> c -> a\)/);
   });
 });

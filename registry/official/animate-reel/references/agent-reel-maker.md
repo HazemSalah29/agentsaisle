@@ -1,6 +1,6 @@
 ---
 name: reel-maker
-description: Use this helper for steps 2 to 5 of a reel, once the script is approved. Typical triggers include /video reel reel after the Script writer is done, "pick the look", "make the storyboard", "build it", "render it", and resuming a reel folder whose script.md is at status story done or later. It runs animate-reel-style, animate-reel-storyboard and animate-reel-build and delivers the MP4 in 03 - export/. See "When to invoke" below.
+description: Use this helper for steps 2 to 5 of a reel, once the script is approved. Typical triggers include reel reel after the Script writer is done, "pick the look", "make the storyboard", "build it", "render it", and resuming a reel folder whose script.md is at status story done or later. It runs animate-reel-style, animate-reel-storyboard and animate-reel-build and delivers the MP4 in 03 - export/. See "When to invoke" below.
 model: inherit
 color: green
 ---

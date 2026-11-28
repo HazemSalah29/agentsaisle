@@ -26,8 +26,8 @@ the versions side by side in a live preview, then picks one to render.
 - The finished first version, your source of truth for copy, timing and sound: <reel>/index.html
 - script.md in the same folder (the verified source).
 - <animate-reel>/references/chain.md (fixed rules, brand constants).
-- Your style recipe and its working page: <animate-reel>/references/style-<style>.md and
-  <animate-reel>/assets/styles/<style>.html.
+- Your style recipe and its working page: <family>/references/style-<style>.md and
+  <family>/assets/styles/<style>.html.
 - <animate-reel>/references/sound.md (sound types, `pan`, the "Match the weight" rule).
 - <animate-reel>/assets/styles/pen-stroke-calligraphy.html for the Arabic pen reveal.
 

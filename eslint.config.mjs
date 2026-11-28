@@ -22,6 +22,7 @@ export default tseslint.config(
       "registry/official/animate-reel/scripts/!(studio).mjs",
       "registry/official/animate-reel-*/assets/**",
       "registry/official/animate-reel-*/scripts/**",
+      "registry/official/animate-{sketch,paper,ornament,world,atmosphere,story}/assets/**",
     ],
   },
   js.configs.recommended,

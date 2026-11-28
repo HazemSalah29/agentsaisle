@@ -1,6 +1,6 @@
 ---
 name: video-voice
-description: "Part of the video library (loaded by /video, not run directly): narration from script.md with local voices (Kokoro English, 3arab Arabic) or the user's own recording cut into lines, with word timings; never clones a voice."
+description: "Part of the video skills (loaded by video-explainer, video-kinetic and video-showcase, not run directly): narration from script.md with local voices (Kokoro English, 3arab Arabic) or the user's own recording cut into lines, with word timings; never clones a voice."
 user-invocable: false
 allowed-tools: Read Write Glob Grep Bash(node *)
 ---
@@ -23,7 +23,7 @@ Turns `script.md` into audio and word times. Scripts do the work; the engines ru
 
 ## Steps
 
-1. Check the engines with `/video doctor`. If Kokoro or 3arab is missing, say so and offer `--provider test` (a tone, not speech, useful to preview timing) or the install notes in `references/engines.md`. Never install anything yourself.
+1. Check the engines with `node <video-core>/scripts/doctor.mjs --cached`. If Kokoro or 3arab is missing, say so and offer `--provider test` (a tone, not speech, useful to preview timing) or the install notes in `references/engines.md`. Never install anything yourself.
 2. Run `node <skill>/scripts/voice.mjs <project> [--provider kokoro|3arab|test] [--voice id] [--speed 1] [--seed 1]`. Default provider: 3arab for `ar`, kokoro otherwise. Lines that did not change are kept; add `--force` to redo all.
 3. Run `node <skill>/scripts/align.mjs <project>`. It uses whisper.cpp when set up; otherwise it estimates and flags the timings as approximate.
 4. Report the manifest: provider, voice, seconds, and whether timings are measured or estimated.

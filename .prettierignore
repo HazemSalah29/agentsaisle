@@ -37,3 +37,16 @@ registry/official/animate-reel-*/assets
 registry/official/animate-reel-*/references
 registry/official/animate-reel-*/scripts
 registry/official/animate-reel-*/tests.md
+# The reel look families carry the recipes moved out of animate-reel, as authored.
+registry/official/animate-sketch/assets
+registry/official/animate-sketch/references
+registry/official/animate-paper/assets
+registry/official/animate-paper/references
+registry/official/animate-ornament/assets
+registry/official/animate-ornament/references
+registry/official/animate-world/assets
+registry/official/animate-world/references
+registry/official/animate-atmosphere/assets
+registry/official/animate-atmosphere/references
+registry/official/animate-story/assets
+registry/official/animate-story/references

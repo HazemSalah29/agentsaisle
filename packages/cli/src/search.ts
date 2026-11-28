@@ -22,7 +22,10 @@ const shorten = (text: string, max = 110) =>
 /** Search the registry by name, aisle, author and description, best match first. */
 export async function searchRegistry(query: string, ctx: Context): Promise<void> {
   if (!query.trim()) throw new CliError("Give a word to search for, for example: aisle search git");
-  const results = searchSkills((await loadRegistry()).skills, query);
+  const results = searchSkills(
+    (await loadRegistry()).skills.filter((s) => !s.internal),
+    query,
+  );
   if (results.length === 0) {
     ctx.log(`No skills match "${query}". Try fewer words, or browse the catalog on the website.`);
     return;

@@ -49,7 +49,7 @@ describe("video-brand check", () => {
     for (const k of ["bg", "fg", "accent", "muted"]) expect(theme[k]).toBe(DEFAULT_BRAND.colors[k]);
     expect(theme.font).toBe(DEFAULT_BRAND.font);
     const template = JSON.parse(
-      readFileSync(skillFile("video", "assets/studio/brand/brand.json"), "utf8"),
+      readFileSync(skillFile("video-core", "assets/studio/brand/brand.json"), "utf8"),
     );
     expect(template.colors).toEqual(DEFAULT_BRAND.colors);
     expect(template.font).toBe(DEFAULT_BRAND.font);
