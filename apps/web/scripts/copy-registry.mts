@@ -23,7 +23,9 @@ let copied = 0;
 for (const skill of await readdir(officialDir, { withFileTypes: true })) {
   if (!skill.isDirectory()) continue;
   const from = path.join(officialDir, skill.name, "preview");
-  const files = (await readdir(from).catch(() => [])).filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
+  const files = (await readdir(from).catch(() => [])).filter((f) =>
+    /\.(png|jpe?g|webp|mp4)$/i.test(f),
+  );
   if (files.length === 0) continue;
   await mkdir(path.join(previewsOut, skill.name), { recursive: true });
   for (const f of files) {

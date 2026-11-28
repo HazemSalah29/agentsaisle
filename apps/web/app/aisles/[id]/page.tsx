@@ -75,7 +75,7 @@ export default async function AislePage({ params }: { params: Promise<{ id: stri
           id="explained"
           number={num()}
           title="What each one makes"
-          intro="Each skill makes one kind of video. Pick the one that fits, add it, and say what you want."
+          intro="Each skill makes one kind of video. Press play on a sample to see it, pick the one that fits, add it, and say what you want."
         >
           <AisleExplainer skills={group.official} />
         </Section>

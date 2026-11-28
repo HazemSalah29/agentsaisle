@@ -1,6 +1,7 @@
 import type { RegistrySkill } from "@agentsaisle/registry-schema";
 import { DemoEmbed } from "./DemoEmbed";
 import { PreviewPairs } from "./PreviewPairs";
+import { VideoDemo } from "./VideoDemo";
 import { pairPreviews, previewCaption, previewSrc } from "../lib/links";
 
 /** The live demo or the screenshots of a skill, when it has them. */
@@ -15,6 +16,15 @@ export function SkillPreviews({ skill }: { skill: RegistrySkill }) {
 
   return (
     <>
+      {skill.demo?.video && (
+        <section aria-labelledby="video" className="space-y-4">
+          <h2 id="video" className="text-xl">
+            See what it makes
+          </h2>
+          <VideoDemo skill={skill.name} video={skill.demo.video} />
+        </section>
+      )}
+
       {skill.demo?.embed && skill.demo.url && (
         <DemoEmbed
           url={skill.demo.url}
@@ -105,4 +115,7 @@ export function SkillPreviews({ skill }: { skill: RegistrySkill }) {
 
 /** True when SkillPreviews would show something. */
 export const hasPreviews = (skill: RegistrySkill) =>
-  Boolean(skill.demo && (skill.demo.embed ? skill.demo.url : skill.demo.screenshots.length > 0));
+  Boolean(
+    skill.demo &&
+    (skill.demo.video || (skill.demo.embed ? skill.demo.url : skill.demo.screenshots.length > 0)),
+  );
