@@ -1,7 +1,7 @@
 import type { RegistryIndex } from "@agentsaisle/registry-schema";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -55,6 +55,9 @@ beforeAll(async () => {
       "skills/part-a/SKILL.md": skillMd("part-a"),
       "skills/part-b/SKILL.md": skillMd("part-b"),
       "skills/badlib/SKILL.md": skillMd("badlib"),
+      "skills/dep-core/SKILL.md": skillMd("dep-core"),
+      "skills/dep-a/SKILL.md": skillMd("dep-a"),
+      "skills/dep-b/SKILL.md": skillMd("dep-b"),
       "skills/shared/scripts/check.mjs": "console.log('checked')\n",
     }),
   );
@@ -83,6 +86,9 @@ beforeAll(async () => {
       { ...skill("part-a", "skills/part-a"), partOf: "lib" },
       { ...skill("part-b", "skills/part-b"), partOf: "lib" },
       { ...skill("badlib", "skills/badlib"), requires: ["mismatch"] },
+      skill("dep-core", "skills/dep-core"),
+      { ...skill("dep-a", "skills/dep-a"), dependsOn: ["dep-core"] },
+      { ...skill("dep-b", "skills/dep-b"), dependsOn: ["dep-core"] },
     ],
   };
   const newer: RegistryIndex = {
@@ -497,6 +503,36 @@ describe("aisle CLI (end to end, no network)", () => {
     expect(res.code).toBe(1);
     expect(res.stderr).toContain("not installed, because a part of it failed");
     expect(existsSync(path.join(project, ".claude", "skills", "badlib"))).toBe(false);
+  });
+
+  it("installs only what is missing when a second skill shares a dependency", async () => {
+    const project = await tmpDir();
+    const first = await aisle(project, ["add", "dep-a"]);
+    expect(first.code, first.stderr).toBe(0);
+    expect(first.stdout).toContain("To install: dep-core, dep-a");
+    expect(Object.keys((await lock(project)).skills).sort()).toEqual(["dep-a", "dep-core"]);
+
+    const second = await aisle(project, ["add", "dep-b"]);
+    expect(second.code, second.stderr).toBe(0);
+    expect(second.stdout).toContain("To install: dep-b");
+    expect(second.stdout).toContain("Already installed, left alone: dep-core");
+    expect(second.stdout).not.toContain("Installed dep-core");
+    expect(second.stdout).not.toContain("already exists");
+    expect(Object.keys((await lock(project)).skills).sort()).toEqual([
+      "dep-a",
+      "dep-b",
+      "dep-core",
+    ]);
+  });
+
+  it("installs a dependency again when its folder was deleted", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a"]);
+    await rm(path.join(project, ".claude", "skills", "dep-core"), { recursive: true });
+    const res = await aisle(project, ["add", "dep-b"]);
+    expect(res.code, res.stderr).toBe(0);
+    expect(res.stdout).toContain("To install: dep-core, dep-b");
+    expect(res.stdout).toContain("Installed dep-core@");
   });
 
   it("installs the same part once when two libraries share it", async () => {

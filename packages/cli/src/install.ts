@@ -7,7 +7,7 @@ import type { Context } from "./context.js";
 import { CliError } from "./errors.js";
 import { auditGuard } from "./guard.js";
 import { downloadSkill, resolveRef, type SkillSource } from "./github.js";
-import { upsertLockEntry } from "./lockfile.js";
+import { readLockfile, upsertLockEntry } from "./lockfile.js";
 import { expandLibraries } from "./library.js";
 import { loadRegistry, resolveSkill } from "./registry.js";
 import { parseSpec } from "./spec.js";
@@ -178,6 +178,39 @@ export async function installOne(
   }
 }
 
+/**
+ * True when `input` is a registry skill that is already installed at exactly the version and commit the registry
+ * would give, and its folder is still there. Used to leave shared dependencies alone instead of installing them
+ * again. A skill someone deleted by hand, or one at another version, counts as missing.
+ */
+export async function isInstalled(
+  input: string,
+  index: RegistryIndex,
+  ctx: Pick<Context, "agent" | "global" | "cwd">,
+): Promise<boolean> {
+  let spec;
+  try {
+    spec = parseSpec(input);
+  } catch {
+    return false;
+  }
+  if (spec.kind !== "registry") return false;
+  let want;
+  try {
+    want = resolveSkill(index, spec.name, spec.version);
+  } catch {
+    return false;
+  }
+  const opts = { agent: ctx.agent, global: ctx.global, cwd: ctx.cwd };
+  const entry = (await readLockfile(lockfilePath(opts))).skills[spec.name];
+  return (
+    entry !== undefined &&
+    entry.sha === want.sha &&
+    entry.version === want.version &&
+    existsSync(path.join(targetDir(spec.name, opts), "SKILL.md"))
+  );
+}
+
 const EMPTY_INDEX = { skills: [] } as unknown as RegistryIndex;
 
 export async function installMany(
@@ -199,8 +232,23 @@ export async function installMany(
   });
   const known = needsIndex ? await getIndex().catch(() => undefined) : undefined;
   const steps = expandLibraries(inputs, known ?? EMPTY_INDEX);
+  // Dependencies and library parts the user did not name are only installed when missing: look at what is already here.
+  const named = new Set(inputs);
+  const have = new Set<string>();
+  if (known) {
+    for (const step of steps) {
+      if (named.has(step.input)) continue;
+      if (await isInstalled(step.input, known, ctx)) have.add(step.input);
+    }
+  }
+  if (have.size > 0 || steps.some((s) => !named.has(s.input))) {
+    const todo = steps.filter((s) => !have.has(s.input));
+    ctx.log(`To install: ${todo.map((s) => s.input).join(", ")}`);
+    if (have.size > 0) ctx.log(`Already installed, left alone: ${[...have].join(", ")}`);
+  }
   try {
     for (const step of steps) {
+      if (have.has(step.input)) continue;
       if (step.needs.some((n) => failures.includes(n))) {
         console.error(`Error (${step.input}): not installed, because a part of it failed.`);
         failures.push(step.input);

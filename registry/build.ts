@@ -245,6 +245,7 @@ export function houseStandardFields(meta: OfficialMetaType): Partial<RegistrySki
     ...(meta.niche ? { niche: meta.niche } : {}),
     ...(meta.part_of ? { partOf: meta.part_of } : {}),
     ...(meta.requires?.length ? { requires: meta.requires } : {}),
+    ...(meta.depends_on?.length ? { dependsOn: meta.depends_on } : {}),
     ...(meta.can_do?.length ? { canDo: meta.can_do } : {}),
     ...(meta.setup?.length ? { setup: meta.setup } : {}),
     ...(meta.friendly ? { friendly: meta.friendly } : {}),
@@ -323,6 +324,49 @@ export function libraryProblems(
     if (s.partOf && s.requires?.length)
       out.push(`registry/official/${s.name}: a part cannot also require parts`);
   }
+  return out;
+}
+
+/**
+ * `depends_on` names official skills that install with this one. A dependency is shared, so it may be named by many
+ * skills; it must exist, must not be the skill itself, must not be a library part (parts install through their
+ * library) and the graph must have no cycle. A part cannot declare dependencies. Pure.
+ */
+export function dependencyProblems(
+  skills: Array<{ name: string; source: string; partOf?: string; dependsOn?: string[] }>,
+): string[] {
+  const out: string[] = [];
+  const official = new Map(skills.filter((s) => s.source === "official").map((s) => [s.name, s]));
+  for (const s of official.values()) {
+    if (!s.dependsOn?.length) continue;
+    if (s.partOf) out.push(`registry/official/${s.name}: a library part cannot set depends_on`);
+    for (const d of s.dependsOn) {
+      const dep = official.get(d);
+      if (d === s.name) out.push(`registry/official/${s.name}: depends_on names itself`);
+      else if (!dep)
+        out.push(`registry/official/${s.name}: depends_on "${d}", which is not an official skill`);
+      else if (dep.partOf)
+        out.push(
+          `registry/official/${s.name}: depends_on "${d}", which is a part of "${dep.partOf}"; depend on a standalone skill`,
+        );
+    }
+  }
+  // Cycle check: depth-first, reporting each skill that can reach itself once.
+  const state = new Map<string, 1 | 2>();
+  const visit = (name: string, trail: string[]): void => {
+    if (state.get(name) === 2) return;
+    if (state.get(name) === 1) {
+      out.push(
+        `registry/official/${name}: depends_on forms a cycle (${[...trail, name].join(" -> ")})`,
+      );
+      return;
+    }
+    state.set(name, 1);
+    for (const d of official.get(name)?.dependsOn ?? [])
+      if (official.has(d)) visit(d, [...trail, name]);
+    state.set(name, 2);
+  };
+  for (const name of official.keys()) visit(name, []);
   return out;
 }
 
@@ -515,6 +559,7 @@ export async function buildRegistry(opts: BuildOptions): Promise<RegistryIndex> 
 
   skills.sort((a, b) => a.name.localeCompare(b.name));
   errors.push(...libraryProblems(skills));
+  errors.push(...dependencyProblems(skills));
   if (errors.length) throw new Error(`Registry validation failed:\n- ${errors.join("\n- ")}`);
 
   const profiles = await readProfiles(rootDir, new Set(skills.map((s) => s.name)));

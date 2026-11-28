@@ -31,4 +31,32 @@ describe("libraries", () => {
     expect(partsOf(index, "video")).toEqual(["video-a", "video-b"]);
     expect(partsOf(undefined, "video")).toEqual([]);
   });
+
+  it("puts shared dependencies first, all the way down, and names each one once", () => {
+    const deps = {
+      skills: [
+        { name: "sketch", dependsOn: ["chain"] },
+        { name: "paper", dependsOn: ["chain"] },
+        { name: "chain", dependsOn: ["sounds", "steps"] },
+        { name: "sounds" },
+        { name: "steps" },
+      ],
+    } as unknown as RegistryIndex;
+    expect(expandLibraries(["sketch", "paper"], deps)).toEqual([
+      { input: "sounds", needs: [], via: "chain" },
+      { input: "steps", needs: [], via: "chain" },
+      { input: "chain", needs: ["sounds", "steps"], via: "sketch" },
+      { input: "sketch", needs: ["chain"] },
+      { input: "paper", needs: ["chain"] },
+    ]);
+  });
+  it("does not loop on a cycle in an old registry", () => {
+    const loop = {
+      skills: [
+        { name: "a", dependsOn: ["b"] },
+        { name: "b", dependsOn: ["a"] },
+      ],
+    } as unknown as RegistryIndex;
+    expect(expandLibraries(["a"], loop).map((s) => s.input)).toEqual(["b", "a"]);
+  });
 });

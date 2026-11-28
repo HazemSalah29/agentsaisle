@@ -120,6 +120,11 @@ export const OfficialMeta = z
     part_of: SkillName.optional(),
     /** A library skill lists the parts it installs with. Must equal the set of skills whose part_of names it. */
     requires: z.array(SkillName).max(60).optional(),
+    /**
+     * Other official skills this one needs. Unlike `part_of`, a dependency is shared: any number of skills may name
+     * it, and `aisle add` installs only the ones the user does not have yet.
+     */
+    depends_on: z.array(SkillName).max(30).optional(),
     /** What the skill can do, in plain words, for its page (at most 10 short lines). */
     can_do: z.array(z.string().min(1).max(110)).max(10).optional(),
     /** What to set up before first use, for its page: numbered steps (at most 6). */
@@ -277,6 +282,8 @@ export const RegistrySkill = z.object({
   partOf: SkillName.optional(),
   /** For a library: the parts installed with it. */
   requires: z.array(SkillName).optional(),
+  /** Skills installed with this one unless already present (shared, not exclusive like `requires`). */
+  dependsOn: z.array(SkillName).optional(),
   canDo: z.array(z.string()).optional(),
   setup: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
   friendly: z
