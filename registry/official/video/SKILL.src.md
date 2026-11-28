@@ -11,7 +11,7 @@ The user says what video they want in their own words; you make the best short t
 ## Use when
 
 - The user wants a short video: explain an idea, algorithm, API or tool (explainer); punchy words on a voice, a hot take, a motivational or announcement short (kinetic); or a demo of their own app or site (showcase).
-- The user wants a motion-graphics Instagram reel, an animated lesson or a carousel for their page (reel format: `references/reel.md`), or types `/video reel`.
+- The user wants a motion-graphics Instagram reel, an animated lesson or a carousel for their page (reel format: `references/reel.md`; it needs a look family installed), or types `/video reel`.
 - The user asks what is possible, or why a tool is missing (run `doctor`). `/video init` and `/video doctor` still work as shortcuts.
 
 ## Don't use when
