@@ -125,6 +125,8 @@ export const OfficialMeta = z
      * it, and `aisle add` installs only the ones the user does not have yet.
      */
     depends_on: z.array(SkillName).max(30).optional(),
+    /** A support skill (shared engine, sound pack): installed as a dependency, hidden from the catalog, search and `aisle list`. */
+    internal: z.boolean().optional(),
     /** What the skill can do, in plain words, for its page (at most 10 short lines). */
     can_do: z.array(z.string().min(1).max(110)).max(10).optional(),
     /** What to set up before first use, for its page: numbered steps (at most 6). */
@@ -284,6 +286,8 @@ export const RegistrySkill = z.object({
   requires: z.array(SkillName).optional(),
   /** Skills installed with this one unless already present (shared, not exclusive like `requires`). */
   dependsOn: z.array(SkillName).optional(),
+  /** A support skill: hidden from the catalog, aisles, search and `aisle list`. */
+  internal: z.boolean().optional(),
   canDo: z.array(z.string()).optional(),
   setup: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
   friendly: z

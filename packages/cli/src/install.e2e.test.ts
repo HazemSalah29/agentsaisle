@@ -86,7 +86,7 @@ beforeAll(async () => {
       { ...skill("part-a", "skills/part-a"), partOf: "lib" },
       { ...skill("part-b", "skills/part-b"), partOf: "lib" },
       { ...skill("badlib", "skills/badlib"), requires: ["mismatch"] },
-      skill("dep-core", "skills/dep-core"),
+      { ...skill("dep-core", "skills/dep-core"), internal: true },
       { ...skill("dep-a", "skills/dep-a"), dependsOn: ["dep-core"] },
       { ...skill("dep-b", "skills/dep-b"), dependsOn: ["dep-core"] },
     ],
@@ -523,6 +523,19 @@ describe("aisle CLI (end to end, no network)", () => {
       "dep-b",
       "dep-core",
     ]);
+  });
+
+  it("hides support skills from list and search and shows what a skill needs", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a"]);
+    const list = await aisle(project, ["list"]);
+    expect(list.stdout).toMatch(/dep-a\s+1\.0\.0\s+\(\+1 parts\)/);
+    expect(list.stdout).not.toMatch(/^dep-core/m);
+    const search = await aisle(project, ["search", "dep"]);
+    expect(search.stdout).toContain("dep-a");
+    expect(search.stdout).not.toMatch(/^dep-core/m);
+    const info = await aisle(project, ["info", "dep-a"]);
+    expect(info.stdout).toContain("Needs:     dep-core");
   });
 
   it("installs a dependency again when its folder was deleted", async () => {

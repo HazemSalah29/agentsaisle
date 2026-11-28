@@ -1,6 +1,6 @@
 import type { RegistryIndex } from "@agentsaisle/registry-schema";
 import { describe, expect, it } from "vitest";
-import { expandLibraries, libraryOf, partsOf } from "./library.js";
+import { expandLibraries, libraryOf, needsOf, partsOf } from "./library.js";
 
 const index = {
   skills: [
@@ -58,5 +58,19 @@ describe("libraries", () => {
       ],
     } as unknown as RegistryIndex;
     expect(expandLibraries(["a"], loop).map((s) => s.input)).toEqual(["b", "a"]);
+  });
+  it("lists everything a skill needs, needed things first", () => {
+    const deps = {
+      skills: [
+        { name: "sketch", dependsOn: ["chain"] },
+        { name: "chain", dependsOn: ["sounds"], requires: ["steps"] },
+        { name: "sounds" },
+        { name: "steps", partOf: "chain" },
+      ],
+    } as unknown as RegistryIndex;
+    expect(needsOf(deps, "sketch")).toEqual(["sounds", "steps", "chain"]);
+    expect(needsOf(deps, "sounds")).toEqual([]);
+    expect(needsOf(undefined, "sketch")).toEqual([]);
+    expect(needsOf(deps, "ghost")).toEqual([]);
   });
 });

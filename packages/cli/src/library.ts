@@ -72,3 +72,16 @@ function lookup(index: RegistryIndex, input: string): RegistrySkill | undefined 
 export function partsOf(index: RegistryIndex | undefined, name: string): string[] {
   return index?.skills.find((s) => s.name === name)?.requires ?? [];
 }
+
+/**
+ * Everything a skill needs besides itself: its library parts and its dependencies, all the way down, in install
+ * order (needed things first). Empty offline or for an unknown name. Pure.
+ */
+export function needsOf(index: RegistryIndex | undefined, name: string): string[] {
+  if (!index) return [];
+  const root = index.skills.find((s) => s.name === name);
+  if (!root) return [];
+  return expandLibraries([name], index)
+    .map((s) => s.input)
+    .filter((n) => n !== name);
+}

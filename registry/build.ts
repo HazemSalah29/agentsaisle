@@ -246,6 +246,7 @@ export function houseStandardFields(meta: OfficialMetaType): Partial<RegistrySki
     ...(meta.part_of ? { partOf: meta.part_of } : {}),
     ...(meta.requires?.length ? { requires: meta.requires } : {}),
     ...(meta.depends_on?.length ? { dependsOn: meta.depends_on } : {}),
+    ...(meta.internal ? { internal: true } : {}),
     ...(meta.can_do?.length ? { canDo: meta.can_do } : {}),
     ...(meta.setup?.length ? { setup: meta.setup } : {}),
     ...(meta.friendly ? { friendly: meta.friendly } : {}),

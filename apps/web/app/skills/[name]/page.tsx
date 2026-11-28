@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimpleSkillPage } from "../../../components/simple/SimpleSkillPage";
 import { getRepoMeta, getSkillMarkdown, githubTreeUrl } from "../../../lib/github";
-import { libraryOfPart, partsOfLibrary } from "../../../lib/library";
+import { libraryOfPart, needsOf } from "../../../lib/library";
 import { getRegistry, getSkill } from "../../../lib/registry";
 
 export const revalidate = 3600;
@@ -70,7 +70,7 @@ export default async function SkillPage({ params }: Props) {
       latestSha={latest.sha}
       markdown={markdown}
       facts={facts}
-      parts={partsOfLibrary(registry, skill)}
+      parts={needsOf(registry, skill)}
       library={libraryOfPart(registry, skill)}
     />
   );
