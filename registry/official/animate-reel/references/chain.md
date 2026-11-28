@@ -81,7 +81,7 @@ These stay the same in every style, so the feed reads as one page. Each style dr
 2. **Ending beat** on the reel's own palette: the comment ask (one word that fits this reel; `comment_word` in brand.md is the page's usual word, and "Comment SubhanAllah" is an Islamic page example), the page handle (`handle` in brand.md) near y 1420, "Follow for more." The page colours (`colours` in brand.md) are never a silent default.
 3. **Sound weight matches the reel, and sound stays sparse:** about one sound every 3 to 5 s, one at a time. No scratchy pen or paper sounds.
 4. **Arabic in Scheherazade New** (Islamic pages, or any reel that shows Arabic; `assets/ScheherazadeNew-Regular.ttf`, full tashkeel, the whole string shaped at once). Amiri drops dots in Chrome. Dots are checked on a full-size crop by pixel count.
-5. **Key Arabic is written with the pen** (Islamic pages, up to 10 words): [pen-stroke calligraphy](references/style-pen-stroke-calligraphy.md). Every other niche shows no Arabic: the key line of the source is set large in the reel's own type.
+5. **Key Arabic is written with the pen** (Islamic pages, up to 10 words): [pen-stroke calligraphy](references/style-pen-stroke-calligraphy.md) (kept in this skill). Every other niche shows no Arabic: the key line of the source is set large in the reel's own type.
 6. **Light watermark on every frame until the end card.** The page handle (from `00 - notes/context/declared/brand.md`) sits small near y 1475 (about 30px, opacity about .2) through the whole reel, clear of the text, then fades out in about .5 s as the end card shows its usual full handle. It protects reposts without getting in the way.
 7. **Hashtags**: the caption ends with the `hashtags` in brand.md, for every niche.
 
@@ -94,7 +94,7 @@ Step skills link to these and never copy them, so a rule changed here reaches ev
 - [references/hooks.json](references/hooks.json) - 23 hook formulas with their traps; `scripts/hookscore.py` scores three per reel (animate-reel-story step 3).
 - [references/THIRD-PARTY.md](references/THIRD-PARTY.md) - the MIT notice for the parts adapted from instagram-agent-skill.
 - `animate-reel-parable` (its own skill) - made-up stories built on a checked text: Scout saves ideas to the board, Script hands a reel in at `status: story done`.
-- [references/style-index.md](references/style-index.md) - the style recipes, each with a working page in `assets/styles/` (animate-reel-style).
+- [references/style-index.md](references/style-index.md) - where the style recipes live: one family skill each (`animate-sketch`, `-paper`, `-ornament`, `-world`, `-atmosphere`, `-story`), each recipe with a working page in its `assets/styles/` (animate-reel-style).
 - [references/ideas.md](references/ideas.md) - visual moves: openings, middles, transitions, payoffs, endings (animate-reel-story, animate-reel-style, animate-reel-storyboard).
 - [references/look.md](references/look.md) - looks tried, cinema night, type, safe area, motion numbers (animate-reel-style, animate-reel-build).
 - [references/sound.md](references/sound.md) - the sound line, the SFX Kit, the mix, the voiceover (animate-reel-storyboard, animate-reel-build).

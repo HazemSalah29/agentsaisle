@@ -1,6 +1,6 @@
 # Style: Watercolour sketchbook
 
-One long sheet of cold-press paper that the camera pans along. Every picture is sketched first in pencil, then painted in layered wet washes whose edges pool as they dry. It is the slower, more studied cousin of [watercolour bloom](watercolour-bloom.md): bloom is paint spreading on one page, this is a sketchbook sheet with a pencil under-sketch, a visible drying edge and a pan between two painted stops.
+One long sheet of cold-press paper that the camera pans along. Every picture is sketched first in pencil, then painted in layered wet washes whose edges pool as they dry. It is the slower, more studied cousin of [watercolour bloom](style-watercolour-bloom.md): bloom is paint spreading on one page, this is a sketchbook sheet with a pencil under-sketch, a visible drying edge and a pan between two painted stops.
 
 ## Look
 

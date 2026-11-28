@@ -57,4 +57,4 @@ Remembrance, comfort, nights, fear and calm, hope, the Qur'an 13:28 type of vers
 
 `assets/styles/lantern-night.html`: a 10 s page in this style with QURAN 13:28. Read it for the techniques; do not reuse its layout as a template.
 
-The methods of the strongest reel in this family are written up in [look.md, "Cinema night"](look.md).
+The methods of the strongest reel in this family are written up in [look.md, "Cinema night"](../../animate-reel/references/look.md).

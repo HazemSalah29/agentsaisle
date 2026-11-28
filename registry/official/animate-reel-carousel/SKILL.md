@@ -58,7 +58,7 @@ Carousel progress:
 3. **Shape and text.** Follow `<animate-reel-carousel>/references/writing.md`. Pick one shape. Write one thought per slide. Slide 1 hooks. The last slide asks the reader to share or save, and names who to send it to. The topic decides the slide count, about 4 to 12. For the own-text path, split the user's text into slides and change no word. If a slide is too long, show the user two ways to split it and let them pick. Write `## Slides` in `script.md`: one numbered line per slide, with its lead and source line if it has one. Set `status: text done`. **Stop.** Show the slides as a numbered list. Go on when the user says yes.
 4. **Look and size.** Follow `<animate-reel-carousel>/references/looks.md`. Skip the questions when a template was picked.
    - Ask with one `AskUserQuestion` call: **plain**, **themed** or **graphic**.
-   - **Graphic:** pitch 2 or 3 styles from `<animate-reel>/references/style-index.md`, each with one still, drawn from its working page in `<animate-reel>/assets/styles/` (the same way `animate-reel-style` does it). Then ask how much drawing, with 3 choices:
+   - **Graphic:** pitch 2 or 3 styles from the installed families (`<animate-reel>/references/style-index.md` says where), each with one still, drawn from its working page in `<family>/assets/styles/` (the same way `animate-reel-style` does it). Then ask how much drawing, with 3 choices:
      - a **drawn cover** with lighter slides after it;
      - a **drawing on every slide**;
      - something **in between** (for example the cover, one middle slide and the last slide).
@@ -116,7 +116,7 @@ These rules apply only when `niche: islamic`. A page with any other niche never 
 - `<animate-reel-carousel>/references/from-reel.md`: turn a reel into a carousel.
 - `<animate-reel-carousel>/scripts/`: `make-slides.py` and `slides.mjs`. Run them. Do not edit them per carousel.
 - `<animate-reel-carousel>/assets/`: `plain.html`, `themed.html` and `graphic-base.html`.
-- Reused from the reels, never copied: `<animate-reel-topic>/SKILL.md` (sources), `<animate-reel>/references/style-` and `<animate-reel>/assets/styles/` (graphic styles), `<animate-reel>/references/rules.md` (source rules and After the user posts).
+- Reused from the reels, never copied: `<animate-reel-topic>/SKILL.md` (sources), `<family>/references/style-` and `<family>/assets/styles/` (graphic styles), `<animate-reel>/references/rules.md` (source rules and After the user posts).
 
 ## Budget
 

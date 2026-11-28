@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 category: [video]
 clients: [claude-code]
 niche: animate
@@ -30,4 +30,17 @@ setup:
     text: "Make an ElevenLabs key and set ELEVENLABS_API_KEY in your own shell or system environment. The key never goes in the chat. Without it, reels use sound effects over a calm bed and no voice."
   - title: "Optional: Obsidian"
     text: "Open the studio folder as a vault in Obsidian to read your idea boards and notes. The reels work without it."
-part_of: video
+internal: true
+depends_on:
+  - animate-reel-topic
+  - animate-reel-story
+  - animate-reel-style
+  - animate-reel-storyboard
+  - animate-reel-build
+  - animate-reel-parable
+  - animate-reel-carousel
+  - animate-reel-sounds
+  - animate-reel-sfx-1
+  - animate-reel-sfx-2
+  - animate-reel-sfx-3
+  - animate-reel-sfx-4

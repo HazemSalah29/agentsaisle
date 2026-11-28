@@ -1,6 +1,6 @@
 # Style: Chalkboard lesson
 
-A green slate in a worn oak frame. A stick of chalk writes, ticks and hatches; a felt eraser wipes part of the board and leaves a cloudy ghost. Older lessons show faintly through the slate. Warm, schoolroom, a lesson being taught. Distinct from [hand-drawn](hand-drawn.md), which is loose chalky lines on charcoal: this one is a full physical board, with broken strokes that skip over the slate's tooth, dust, a tray and eraser ghosts.
+A green slate in a worn oak frame. A stick of chalk writes, ticks and hatches; a felt eraser wipes part of the board and leaves a cloudy ghost. Older lessons show faintly through the slate. Warm, schoolroom, a lesson being taught. Distinct from [hand-drawn](style-hand-drawn.md), which is loose chalky lines on charcoal: this one is a full physical board, with broken strokes that skip over the slate's tooth, dust, a tray and eraser ghosts.
 
 ## Look
 

@@ -33,7 +33,7 @@ When the user says "turn this reel into a carousel", one idea becomes two posts.
 
 ## If the stills cannot be made
 
-If the reel's `index.html` is missing or will not load, draw new slides in the same style, from the style's working page in `<animate-reel>/assets/styles/`. Tell the user in one line.
+If the reel's `index.html` is missing or will not load, draw new slides in the same style, from the style's working page in `<family>/assets/styles/`. Tell the user in one line.
 
 ## After
 

@@ -34,7 +34,7 @@ Feels personal, like a notebook or a chalkboard.
 
 ## Build notes
 
-- For a fuller inked look (wobbly variable-width lines, hatching, a gouache wash, one lamp lighting the room), use the ink kit in `assets/ink/` and see [lamp-ink.md](lamp-ink.md).
+- For a fuller inked look (wobbly variable-width lines, hatching, a gouache wash, one lamp lighting the room), use the ink kit in `<animate-story>/assets/ink/` (the lamp-ink recipe) and see `animate-story` recipe lamp-ink.md ().
 
 - Filter: `<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="S"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`; set `seed` to `Math.floor(t / 0.13)`.
 - Apply the same filter to handwriting text for a chalky edge.

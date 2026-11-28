@@ -61,9 +61,9 @@ Methods from five working faceless styles. Guides, not counts. They add to Cinem
 
 - **A glow comes from a source you can see.** A pool of warm light sits next to a lamp, a window, a candle, a phone or a glowing figure, not on a wall by itself.
 - **Every colour has one job.** Write it in the Look: which colour belongs to what (Lamplit: mustard is the hat only, amber is light only). The accent then means something each time it appears.
-- **A glowing figure lights its world.** A pool of light on the floor, a reflection, light on the near wall; the room is never brighter than the figure (`assets/ember/`).
-- **Words can live in the world.** Written by hand on a card or a window (`assets/ink/`), or printed on an object at an angle, instead of floating type. A direction choice per reel.
-- **Acting lands on the word.** A face, a pose or a grip changes on the word that carries it (`faceAt` in stick-rig.js). Gestures stop hard; walking feet stay planted (`walkAcross`).
+- **A glowing figure lights its world.** A pool of light on the floor, a reflection, light on the near wall; the room is never brighter than the figure (`<animate-story>/assets/ember/`).
+- **Words can live in the world.** Written by hand on a card or a window (`<animate-story>/assets/ink/`), or printed on an object at an angle, instead of floating type. A direction choice per reel.
+- **Acting lands on the word.** A face, a pose or a grip changes on the word that carries it (`faceAt` in `<animate-story>/assets/stick-rig.js`). Gestures stop hard; walking feet stay planted (`walkAcross`).
 - **Hands close up.** A hand gripping the object reads at once on a phone and says "this matters".
 - **Cut just before the word.** The picture changes about 3 frames before the word it shows.
 
