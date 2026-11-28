@@ -34,3 +34,11 @@ friendly:
       text: "One idea, one look, with sound and a caption ready to post."
       say: "Make a reel about small deeds in an isometric island look"
   firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."
+demo:
+  screenshots: []
+  video:
+    file: demo.mp4
+    poster: poster.jpg
+    seconds: 10.0
+    alt: "A vertical 10-second sample of this look: a pastel isometric island that builds itself into a lit town from day to dusk, with words on a floating label."
+    caption: "A 10-second sample of this look with its own sound effects over a calm bed. A full reel adds your story, a checked source and a caption. The words in this sample are placeholder copy."

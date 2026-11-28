@@ -1,6 +1,6 @@
 # Demo videos
 
-Three shorts made by the library on a laptop CPU with the free tier (Kokoro voice, generated music, no paid service), one per format. Each folder keeps the sources and the `video-qa` contact sheet; the MP4 files are not stored in the repository, so re-run the commands below to make them.
+Three shorts made by the library on a laptop CPU with the free tier (Kokoro voice, generated music, no paid service), one per format. Each folder keeps the sources and the `video-qa` contact sheet; the full-size MP4 files are not stored in the repository, so re-run the commands below to make them. Compressed 720x1280 copies of the three formats, and one 10-second sample for each of the six reel looks, are in each skill's `preview/` folder (`demo.mp4` and `poster.jpg`) and are shown on the website. The reel samples are each look's own recipe page rendered through the reel pipeline, with the sample line swapped for a neutral one; they are not full reels.
 
 | Demo                        | Format    | What it shows                                                                                                                                                      |
 | --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

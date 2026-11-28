@@ -37,3 +37,11 @@ friendly:
       text: "A short video that makes one idea easy to get, with animated pictures and a voice."
       say: "Make a short video explaining how email works"
   firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."
+demo:
+  screenshots: []
+  video:
+    file: demo.mp4
+    poster: poster.jpg
+    seconds: 40.2
+    alt: "A vertical explainer about how a rate limiter protects an API: a number hook, a list of three limiter types, code with the key line highlighted, and two limiters simulated on the same traffic burst, with a voice and captions."
+    caption: "A 40-second sample made with this skill: a hook, real code, two limiters simulated on the same traffic, burned-in captions and an original music bed. The voice is synthetic (Kokoro). Nothing was edited by hand after the render."
