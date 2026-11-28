@@ -1,7 +1,7 @@
 import type { RegistryIndex } from "@agentsaisle/registry-schema";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -492,7 +492,7 @@ describe("aisle CLI (end to end, no network)", () => {
 
     const removed = await aisle(project, ["remove", "lib", "--yes"]);
     expect(removed.code, removed.stderr).toBe(0);
-    expect(removed.stdout).toContain("Removed lib and 2 parts.");
+    expect(removed.stdout).toContain("Removed lib and 2 more.");
     expect((await lock(project)).skills).toEqual({});
     expect(existsSync(path.join(project, ".claude", "skills", "part-a"))).toBe(false);
   });
@@ -536,6 +536,46 @@ describe("aisle CLI (end to end, no network)", () => {
     expect(search.stdout).not.toMatch(/^dep-core/m);
     const info = await aisle(project, ["info", "dep-a"]);
     expect(info.stdout).toContain("Needs:     dep-core");
+  });
+
+  it("removes a skill together with the support skills it brought, but keeps what another skill needs", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a", "dep-b"]);
+    const skills = path.join(project, ".claude", "skills");
+
+    const first = await aisle(project, ["remove", "dep-a", "--yes"]);
+    expect(first.code, first.stderr).toBe(0);
+    expect(first.stdout).toContain("Keeping dep-core: dep-b still needs it.");
+    expect(first.stdout).toContain("Removed dep-a.");
+    expect(existsSync(path.join(skills, "dep-a"))).toBe(false);
+    expect(existsSync(path.join(skills, "dep-core"))).toBe(true);
+
+    const dry = await aisle(project, ["remove", "dep-b", "--dry-run"]);
+    expect(dry.stdout.match(/\[dry-run\]/g)).toHaveLength(2);
+
+    const last = await aisle(project, ["remove", "dep-b", "--yes"]);
+    expect(last.code, last.stderr).toBe(0);
+    expect(last.stdout).toContain("Removed dep-b and 1 more.");
+    expect(existsSync(path.join(skills, "dep-core"))).toBe(false);
+    expect((await lock(project)).skills).toEqual({});
+  });
+
+  it("sweeps support skills left behind by a skill that has left the registry", async () => {
+    const project = await tmpDir();
+    await aisle(project, ["add", "dep-a"]);
+    // 'gone' was installed once and is no longer in the registry; dep-core is what it left behind.
+    const skills = path.join(project, ".claude", "skills");
+    await cp(path.join(skills, "dep-a"), path.join(skills, "gone"), { recursive: true });
+    const file = path.join(project, "aisle-lock.json");
+    const lk = JSON.parse(await readFile(file, "utf8"));
+    lk.skills.gone = { ...lk.skills["dep-a"], name: "gone" };
+    delete lk.skills["dep-a"];
+    await rm(path.join(skills, "dep-a"), { recursive: true });
+    await writeFile(file, JSON.stringify(lk));
+    const res = await aisle(project, ["remove", "gone", "--yes"]);
+    expect(res.code, res.stderr).toBe(0);
+    expect(res.stdout).toContain("Removed gone and 1 more.");
+    expect(existsSync(path.join(skills, "dep-core"))).toBe(false);
   });
 
   it("installs a dependency again when its folder was deleted", async () => {

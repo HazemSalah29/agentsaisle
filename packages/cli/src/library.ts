@@ -85,3 +85,41 @@ export function needsOf(index: RegistryIndex | undefined, name: string): string[
     .map((s) => s.input)
     .filter((n) => n !== name);
 }
+
+/** What `aisle remove <name>` takes away, and what it leaves because something else still needs it. */
+export interface RemovalPlan {
+  /** Skills to delete, dependencies first and `name` last. */
+  remove: string[];
+  /** Skills it would have removed but kept, with the installed skill that still needs each. */
+  kept: Array<{ name: string; by: string }>;
+}
+
+/**
+ * Plans a removal. Removes `name`, the support (`internal`) skills and library parts it brought, and any other support
+ * skill that no remaining installed skill needs (left behind by an older install, or by a skill that has since left
+ * the registry). A visible skill that `name` depends on is never removed, because the user may have added it on its
+ * own. Anything a remaining installed skill still needs is kept. Pure; `index` may be undefined when offline, and then
+ * only `name` is removed.
+ */
+export function planRemoval(
+  index: RegistryIndex | undefined,
+  installed: string[],
+  name: string,
+): RemovalPlan {
+  if (!index) return { remove: [name], kept: [] };
+  const info = (n: string) => index.skills.find((s) => s.name === n);
+  const isSupport = (n: string) => info(n)?.internal === true;
+  const brought = needsOf(index, name).filter(
+    (n) => installed.includes(n) && (isSupport(n) || info(n)?.partOf === name),
+  );
+  // Installed skills the user is likely to use directly: everything that is not support and not being removed.
+  const roots = installed.filter((n) => n !== name && !isSupport(n) && info(n)?.partOf !== name);
+  const needed = new Map<string, string>();
+  for (const r of roots) for (const n of needsOf(index, r)) if (!needed.has(n)) needed.set(n, r);
+  const orphans = installed.filter((n) => n !== name && isSupport(n) && !needed.has(n));
+  const gone = new Set<string>([...brought.filter((n) => !needed.has(n)), ...orphans]);
+  return {
+    remove: [...gone, name],
+    kept: brought.filter((n) => needed.has(n)).map((n) => ({ name: n, by: needed.get(n)! })),
+  };
+}
