@@ -35,3 +35,11 @@ friendly:
       text: "Big bold words that pop on screen in time with the voice."
       say: "Make a punchy video: three reasons to start before you are ready"
   firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."
+demo:
+  screenshots: []
+  video:
+    file: demo.mp4
+    poster: poster.jpg
+    seconds: 19.6
+    alt: 'A vertical kinetic-type video, "Done beats perfect": bold words pop onto the screen as they are spoken, with full-colour orange slabs, a tilted card and fast cuts.'
+    caption: "A 20-second sample made with this skill: every word appears as it is spoken, key words glow, and slabs and cuts carry the beat. The voice is synthetic (Kokoro) and the music bed is original."

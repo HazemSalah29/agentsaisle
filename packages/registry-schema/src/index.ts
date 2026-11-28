@@ -81,6 +81,21 @@ const DemoUrl = z.union([
   z.string().regex(/^\/(?!\/)[\w./-]+$/, "a full URL or a path starting with /"),
 ]);
 
+/** A sample video: an .mp4 and its poster image, both in preview/, plus words for people who cannot see or hear it. */
+export const SkillDemoVideo = z
+  .object({
+    file: z.string().regex(/^[\w.-]+\.mp4$/i),
+    poster: z.string().regex(/^[\w.-]+\.(png|jpe?g|webp)$/i),
+    /** What happens in the video, in a sentence or two (read aloud by screen readers). */
+    alt: z.string().min(1).max(400),
+    /** What it is and how it was made, shown under the player (for example that the voice is synthetic). */
+    caption: z.string().min(1).max(600),
+    /** Length in seconds, shown beside the player. */
+    seconds: z.number().positive().max(600),
+  })
+  .strict();
+export type SkillDemoVideo = z.infer<typeof SkillDemoVideo>;
+
 export const SkillDemo = z
   .object({
     url: DemoUrl.optional(),
@@ -96,6 +111,8 @@ export const SkillDemo = z
       .max(8)
       .optional(),
     screenshots: z.array(z.string().min(1)).default([]),
+    /** A short sample video made with the skill, shown on its page. Both files live in the skill's preview/ folder. */
+    video: SkillDemoVideo.optional(),
   })
   .strict();
 export type SkillDemo = z.infer<typeof SkillDemo>;
@@ -276,6 +293,15 @@ export const RegistrySkill = z.object({
       embed: z.boolean().optional(),
       steps: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
       screenshots: z.array(z.string()),
+      video: z
+        .object({
+          file: z.string(),
+          poster: z.string(),
+          alt: z.string(),
+          caption: z.string(),
+          seconds: z.number(),
+        })
+        .optional(),
     })
     .optional(),
   /** Grade and counts from the stored audit (A3). Absent when the skill has not been audited. */

@@ -38,3 +38,11 @@ friendly:
       text: "A recorded walk-through of your own app or website, with a moving camera."
       say: "Make a demo video of my website"
   firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."
+demo:
+  screenshots: []
+  video:
+    file: demo.mp4
+    poster: poster.jpg
+    seconds: 16.0
+    alt: "A vertical demo of a made-up uptime app called Pulseboard: a scripted browser recording with a visible cursor, a camera that follows it, callouts naming each feature, and a colour slab to close."
+    caption: "A 16-second sample made with this skill: a scripted recording of a fictional demo app (Pulseboard), with a cursor, callouts and a camera that follows the action. The voice is synthetic (Kokoro)."

@@ -34,3 +34,11 @@ friendly:
       text: "One idea, one look, with sound and a caption ready to post."
       say: "Make a parable reel about patience"
   firstTime: "The first time, Claude checks your computer and tells you if anything is missing, with the exact line to copy. There is nothing to prepare."
+demo:
+  screenshots: []
+  video:
+    file: demo.mp4
+    poster: poster.jpg
+    seconds: 10.0
+    alt: "A vertical 10-second sample of this look: faceless characters on a night street, a close-up, and a small act of kindness at a door."
+    caption: "A 10-second sample of this look with its own sound effects over a calm bed. A full reel adds your story, a checked source and a caption. The words in this sample are placeholder copy."

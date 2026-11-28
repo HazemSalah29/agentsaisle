@@ -284,6 +284,7 @@ export function houseStandardFields(meta: OfficialMetaType): Partial<RegistrySki
             ...(meta.demo.embed ? { embed: true } : {}),
             ...(meta.demo.steps?.length ? { steps: meta.demo.steps } : {}),
             screenshots: meta.demo.screenshots,
+            ...(meta.demo.video ? { video: meta.demo.video } : {}),
           },
         }
       : {}),

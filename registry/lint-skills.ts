@@ -196,6 +196,15 @@ export async function lintSkill(skillDir: string, opts: LintOptions): Promise<Li
       add("skill.meta.yaml", "demo", `screenshot "${shotName}" not found in preview/.`);
   }
 
+  // a demo video and its poster must be plain file names that exist in preview/
+  const demoVideo = meta?.demo?.video;
+  if (demoVideo) {
+    for (const f of [demoVideo.file, demoVideo.poster]) {
+      if (!existsSync(path.join(skillDir, "preview", f)))
+        add("skill.meta.yaml", "demo", `demo video file "${f}" not found in preview/.`);
+    }
+  }
+
   // invocation
   if (VIDEO_FORMATS.has(skill)) {
     // The three video formats are commands the user types and Claude may also pick.
