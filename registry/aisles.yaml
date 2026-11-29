@@ -31,7 +31,7 @@ aisles:
     niches: [arch]
   - id: video
     name: Video
-    description: Short explainer, kinetic-type and app showcase videos, rendered with Remotion on your own computer.
+    description: Short explainer, kinetic-type and app showcase videos, plus rebuilding a clip you like, rendered with Remotion on your own computer.
     niches: [video, animate]
   - id: media
     name: Media

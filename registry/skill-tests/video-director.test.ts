@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { skillFile } from "./load";
 
 const official = path.dirname(path.dirname(skillFile("video-core", "SKILL.md")));
-const FORMATS = ["video-explainer", "video-kinetic", "video-showcase"];
+const FORMATS = ["video-explainer", "video-kinetic", "video-reanimate", "video-showcase"];
 const support = readdirSync(official).filter(
   (n) => /^video-[a-z]+$/.test(n) && !FORMATS.includes(n),
 );
@@ -14,7 +14,7 @@ const text = (name: string, f: string) => readFileSync(skillFile(name, f), "utf8
 const meta = (name: string) => text(name, "skill.meta.yaml");
 
 describe("the video skills", () => {
-  it("has no router: three formats are commands and every support skill is Claude-only", () => {
+  it("has no router: four formats are commands and every support skill is Claude-only", () => {
     expect(readdirSync(official)).not.toContain("video");
     for (const f of FORMATS) {
       expect(fm(f), f).not.toMatch(/user-invocable: false|disable-model-invocation/);
@@ -34,6 +34,7 @@ describe("the video skills", () => {
     expect(deps("video-explainer")).toEqual([...common, "video-explain", "video-write"].sort());
     expect(deps("video-kinetic")).toEqual(common);
     expect(deps("video-showcase")).toEqual([...common, "video-write"].sort());
+    expect(deps("video-reanimate")).toEqual(["video-core", "video-qa"]);
   });
 
   it("no skill sends the user to the removed /video command", () => {

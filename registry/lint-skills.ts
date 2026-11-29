@@ -20,7 +20,12 @@ export interface LintFinding {
 /** Niche of the core kit, exempt from the `<niche>-<task>` naming rule. */
 export const CORE_NICHE = "core";
 /** The user-facing video skills; every other `video-*` skill is a support skill that only Claude loads. */
-export const VIDEO_FORMATS = new Set(["video-explainer", "video-kinetic", "video-showcase"]);
+export const VIDEO_FORMATS = new Set([
+  "video-explainer",
+  "video-kinetic",
+  "video-reanimate",
+  "video-showcase",
+]);
 export const MAX_LINES = 150;
 export const MAX_DESCRIPTION = 1024;
 export const REQUIRED_SECTIONS = [
@@ -212,7 +217,7 @@ export async function lintSkill(skillDir: string, opts: LintOptions): Promise<Li
       add(
         "SKILL.md",
         "invocation",
-        "the video formats (video-explainer, video-kinetic, video-showcase) must stay invocable by the user and by Claude.",
+        "the video formats (video-explainer, video-kinetic, video-reanimate, video-showcase) must stay invocable by the user and by Claude.",
       );
   } else if (/^video-/.test(skill)) {
     // The support skills behind the formats are loaded by Claude only.

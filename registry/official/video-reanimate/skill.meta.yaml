@@ -1,0 +1,35 @@
+version: 0.1.0
+category: [video]
+clients: [claude-code]
+runs_scripts: true
+niche: video
+kind: quality
+tier: specialty
+permissions:
+  tools: [Read, Write, Glob, Grep, Bash]
+  writes_files: true
+  runs_scripts: true
+  network: false
+  needs_api_keys: []
+depends_on:
+  - video-core
+  - video-qa
+can_do:
+  - "Study a clip or gif you like: when each part moves, where, for how long and with what easing"
+  - "Write the motion down as a spec with measured times, so nothing is guessed from one glance"
+  - "Rebuild the motion with your own words, colours and brand as an editable video project"
+  - "Check the copy against the original, frame by frame, and fix the biggest gap until it moves the same"
+setup:
+  - title: "FFmpeg"
+    text: "The only tool the checks need is FFmpeg (with ffprobe). Rebuilding the motion uses the Remotion engine from the video skills, which the skill sets up the first time and tells you the two commands for. Nothing is downloaded by the skill's own scripts."
+friendly:
+  headline: "Make it move like that."
+  intro: "Point at a clip you like. Claude measures how it moves, rebuilds it with your own content, then compares the two and keeps fixing until they move alike."
+  ideas:
+    - title: "Copy a motion, not a look"
+      text: "The same timing and easing as a clip you like, with your own text, colours and brand."
+      say: "Make my intro move like this clip, 0:02 to 0:06 of ~/Downloads/intro.mp4"
+    - title: "Match it exactly"
+      text: "Ask for pixel-faithful and the check also holds the frames to a tight pixel match."
+      say: "Rebuild this gif and match it exactly"
+  firstTime: "Bring a video or gif file of the motion (a screen recording works). Claude checks that FFmpeg is installed and tells you the exact line if it is not."

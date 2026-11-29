@@ -241,7 +241,7 @@ The CLI shows it as **unverified** and asks before it copies anything.
 | **Frontend**              | Web performance and related skills.                                                                                                                                                                                    |
 | **Database**              | Schema design, migrations, query tuning and seed data.                                                                                                                                                                 |
 | **Testing and debugging** | Writing tests, fixing failing tests, reading logs and stack traces.                                                                                                                                                    |
-| **Video**                 | Three shorts rendered with Remotion (`video-explainer`, `video-kinetic`, `video-showcase`) and six reel looks (`animate-sketch`, `-paper`, `-ornament`, `-world`, `-atmosphere`, `-story`). Add only the ones you use. |
+| **Video**                 | Three shorts rendered with Remotion (`video-explainer`, `video-kinetic`, `video-showcase`), `video-reanimate` (rebuild a clip you like and measure the copy against it) and six reel looks (`animate-sketch`, `-paper`, `-ornament`, `-world`, `-atmosphere`, `-story`). Add only the ones you use. |
 
 ### Kits
 
