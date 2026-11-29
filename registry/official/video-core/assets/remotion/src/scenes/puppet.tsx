@@ -214,7 +214,11 @@ function CrowdView({ c, t }: { c: Crowd; t: number }) {
 
 type Item = {
   id: string;
-  type: "menu" | "qr" | "phone" | "paper" | "tablet";
+  type: "menu" | "qr" | "phone" | "paper" | "tablet" | "dashboard" | "card";
+  icon?: string;
+  label?: string;
+  sub?: string;
+  pro?: boolean;
   x: number;
   y: number;
   size?: number;
@@ -270,6 +274,307 @@ const wrap = (text: string, max: number): string[] => {
   if (cur) out.push(cur);
   return out;
 };
+/** Small flat icons for the feature cards, drawn in a 100 x 100 box. */
+function Icon({ name }: { name: string }) {
+  const f = {
+    fill: "#fff",
+    stroke: INK,
+    strokeWidth: 6,
+    strokeLinejoin: "round" as const,
+    strokeLinecap: "round" as const,
+  };
+  switch (name) {
+    case "globe":
+      return (
+        <g {...f} fill="#bfe3ef">
+          <circle cx={50} cy={50} r={34} />
+          <ellipse cx={50} cy={50} rx={14} ry={34} fill="none" />
+          <path d="M16 50 H84 M24 30 H76 M24 70 H76" fill="none" />
+        </g>
+      );
+    case "chart":
+      return (
+        <g {...f}>
+          <rect x={18} y={54} width={16} height={28} fill="#f6d98a" />
+          <rect x={42} y={36} width={16} height={46} fill="#34d399" />
+          <rect x={66} y={18} width={16} height={64} fill="#0f766e" />
+        </g>
+      );
+    case "bag":
+      return (
+        <g {...f}>
+          <path d="M24 38 H76 L82 82 H18Z" fill="#f2a68e" />
+          <path d="M38 38 V30 a12 12 0 0 1 24 0 V38" fill="none" />
+        </g>
+      );
+    case "scooter":
+      return (
+        <g {...f}>
+          <circle cx={26} cy={72} r={11} fill="#cfd8dc" />
+          <circle cx={78} cy={72} r={11} fill="#cfd8dc" />
+          <path d="M26 72 H60 L52 40 H38 M60 72 L74 44 H84 M70 44 L66 34" fill="none" />
+          <rect x={30} y={22} width={24} height={20} rx={4} fill="#34d399" />
+        </g>
+      );
+    case "chat":
+      return (
+        <g {...f}>
+          <path d="M18 26 H82 V66 H48 L30 82 V66 H18Z" fill="#7be0a1" />
+          <path
+            d="M38 40 q4 12 18 16 l6 -6 -8 -4 -4 4 q-6 -4 -8 -10 l4 -4 -4 -8z"
+            fill="#fff"
+            strokeWidth={4}
+          />
+        </g>
+      );
+    case "users":
+      return (
+        <g {...f}>
+          <circle cx={36} cy={36} r={12} fill="#f4c89a" />
+          <path d="M14 78 q0 -26 22 -26 q22 0 22 26Z" fill="#6fa8dc" />
+          <circle cx={68} cy={40} r={10} fill="#f4c89a" />
+          <path d="M52 78 q2 -20 18 -20 q16 0 16 20Z" fill="#e0647f" />
+        </g>
+      );
+    case "kitchen":
+      return (
+        <g {...f}>
+          <path d="M26 44 C14 40 18 22 34 26 C38 14 62 14 66 26 C82 22 86 40 74 44Z" fill="#fff" />
+          <rect x={28} y={44} width={44} height={36} rx={4} fill="#fff" />
+        </g>
+      );
+    default:
+      return (
+        <g {...f}>
+          <circle cx={50} cy={50} r={30} fill="#34d399" />
+        </g>
+      );
+  }
+}
+
+/** A feature card: icon on the right (the film reads right to left), label, optional PRO tag. */
+function CardItem({ it, w, since }: { it: Item; w: number; since: number }) {
+  const h = w * 0.3;
+  const pop = EASE_IN_OUT(clamp01(since / 0.25));
+  return (
+    <g transform={`scale(${0.85 + 0.15 * pop})`}>
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={h * 0.28}
+        fill="#fff"
+        stroke={INK}
+        strokeWidth={8}
+      />
+      <circle
+        cx={w / 2 - h * 0.62}
+        cy={0}
+        r={h * 0.38}
+        fill="#d1fae5"
+        stroke={INK}
+        strokeWidth={6}
+      />
+      <g
+        transform={`translate(${w / 2 - h * 0.62 - h * 0.3} ${-h * 0.3}) scale(${(h * 0.6) / 100})`}
+      >
+        <Icon name={it.icon ?? ""} />
+      </g>
+      <text
+        x={w / 2 - h * 1.2}
+        y={it.sub ? -h * 0.04 : h * 0.1}
+        textAnchor="start"
+        fontSize={Math.min(
+          h * 0.3,
+          (w - h * 1.2 - 30) / (Math.max(1, (it.label ?? "").length) * 0.56),
+        )}
+        fontWeight={800}
+        fill={INK}
+        direction="rtl"
+        style={{ fontFamily: "'IBM Plex Sans Arabic','Geeza Pro',Inter,sans-serif" }}
+      >
+        {it.label}
+      </text>
+      {it.sub ? (
+        <text
+          x={w / 2 - h * 1.2}
+          y={h * 0.3}
+          textAnchor="start"
+          fontSize={h * 0.19}
+          fontWeight={600}
+          fill="#5b6b66"
+          direction="rtl"
+          style={{ fontFamily: "'IBM Plex Sans Arabic','Geeza Pro',Inter,sans-serif" }}
+        >
+          {it.sub}
+        </text>
+      ) : null}
+      {it.pro ? (
+        <g transform={`translate(${-w / 2 + h * 0.18} ${-h / 2 - h * 0.12})`}>
+          <rect
+            width={h * 0.7}
+            height={h * 0.3}
+            rx={h * 0.15}
+            fill="#f59e0b"
+            stroke={INK}
+            strokeWidth={5}
+          />
+          <text
+            x={h * 0.35}
+            y={h * 0.22}
+            textAnchor="middle"
+            fontSize={h * 0.18}
+            fontWeight={900}
+            fill="#fff"
+            style={{ fontFamily: LATIN }}
+          >
+            PRO
+          </text>
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** The owner's dashboard: a menu list where a price is edited and an item is marked sold out. */
+function DashboardItem({ screen, since }: { screen: string; since: number }) {
+  const rows = [
+    { name: "Caesar Salad", price: "EGP 85" },
+    { name: "Grilled Chicken", price: screen === "a" ? "EGP 120" : "EGP 135", hot: screen !== "a" },
+    { name: "Chocolate Cake", price: "EGP 60", sold: screen === "c" },
+    { name: "Mint Lemonade", price: "EGP 45" },
+  ];
+  const flash = screen === "b" ? clamp01(1 - since / 0.6) : 0;
+  return (
+    <g direction="ltr">
+      <rect
+        x={-470}
+        y={-700}
+        width={940}
+        height={1400}
+        rx={40}
+        fill="#1d262c"
+        stroke={INK}
+        strokeWidth={10}
+      />
+      <rect x={-440} y={-670} width={880} height={1340} rx={20} fill="#f4f6f7" />
+      <rect x={-440} y={-670} width={880} height={130} rx={20} fill="#0f766e" />
+      <text
+        x={-400}
+        y={-585}
+        fontSize={60}
+        fontWeight={800}
+        fill="#fff"
+        style={{ fontFamily: LATIN }}
+      >
+        Menu items
+      </text>
+      <text
+        x={400}
+        y={-585}
+        textAnchor="end"
+        fontSize={44}
+        fontWeight={700}
+        fill="#a7f3d0"
+        style={{ fontFamily: LATIN }}
+      >
+        Dashboard
+      </text>
+      {rows.map((r, i) => {
+        const y = -490 + i * 250;
+        return (
+          <g key={i}>
+            <rect
+              x={-410}
+              y={y}
+              width={820}
+              height={210}
+              rx={26}
+              fill="#fff"
+              stroke={r.hot ? "#059669" : "#cfd8dc"}
+              strokeWidth={r.hot ? 8 : 3}
+            />
+            {r.hot ? (
+              <rect
+                x={-410}
+                y={y}
+                width={820}
+                height={210}
+                rx={26}
+                fill="#34d399"
+                opacity={0.35 * flash}
+              />
+            ) : null}
+            <text
+              x={-370}
+              y={y + 92}
+              fontSize={56}
+              fontWeight={700}
+              fill={r.sold ? "#9aa5ab" : "#1f2a30"}
+              style={{ fontFamily: LATIN }}
+            >
+              {r.name}
+            </text>
+            <text
+              x={-370}
+              y={y + 168}
+              fontSize={50}
+              fontWeight={800}
+              fill={r.hot ? "#059669" : "#5b6b66"}
+              style={{ fontFamily: LATIN }}
+            >
+              {r.price}
+            </text>
+            {i === 2 ? (
+              <g>
+                <rect
+                  x={150}
+                  y={y + 62}
+                  width={220}
+                  height={90}
+                  rx={45}
+                  fill={r.sold ? "#e5383b" : "#10b981"}
+                />
+                <circle cx={r.sold ? 192 : 328} cy={y + 107} r={36} fill="#fff" />
+              </g>
+            ) : null}
+            {r.sold ? (
+              <text
+                x={370}
+                y={y + 190}
+                textAnchor="end"
+                fontSize={42}
+                fontWeight={800}
+                fill="#e5383b"
+                style={{ fontFamily: LATIN }}
+              >
+                Sold out
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
+      {screen !== "a" ? (
+        <g opacity={clamp01(since / 0.2)}>
+          <rect x={-250} y={600} width={500} height={90} rx={45} fill="#059669" />
+          <text
+            x={0}
+            y={662}
+            textAnchor="middle"
+            fontSize={50}
+            fontWeight={800}
+            fill="#fff"
+            style={{ fontFamily: LATIN }}
+          >
+            Saved
+          </text>
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
 const LATIN = "'Inter','Helvetica Neue',Arial,sans-serif";
 
 /** What a phone shows: a QR to scan, the menu with the order highlighted, or the sent confirmation. */
@@ -610,6 +915,21 @@ function ItemView({ it, t }: { it: Item; t: number }) {
               since={t - (firstKeyOf(it.keys, k0.screen) ?? 0)}
             />
           </g>
+        </g>
+      ) : null}
+      {it.type === "card" ? (
+        <CardItem
+          it={it}
+          w={s}
+          since={t - ((it.keys ?? []).find((q) => num(q.o, 1) > 0)?.t ?? 0)}
+        />
+      ) : null}
+      {it.type === "dashboard" ? (
+        <g transform={`scale(${s / 1500})`}>
+          <DashboardItem
+            screen={String(k0.screen ?? "a")}
+            since={t - (firstKeyOf(it.keys, k0.screen) ?? 0)}
+          />
         </g>
       ) : null}
       {it.type === "tablet" ? (
