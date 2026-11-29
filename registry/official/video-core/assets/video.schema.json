@@ -51,7 +51,7 @@
       "required": ["provider"],
       "properties": {
         "provider": {
-          "enum": ["kokoro", "3arab", "recorded", "test", "none"]
+          "enum": ["kokoro", "3arab", "gemini", "recorded", "test", "none"]
         },
         "voiceId": {
           "type": "string",
@@ -191,7 +191,8 @@
             "quote",
             "broll",
             "kinetic",
-            "screen"
+            "screen",
+            "puppet"
           ]
         },
         "durationFrom": {

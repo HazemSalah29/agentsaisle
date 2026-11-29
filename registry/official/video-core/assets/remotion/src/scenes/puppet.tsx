@@ -1,0 +1,753 @@
+// The puppet scene: flat 2D characters acting in front of a set, with a camera that pushes, pans and cuts.
+// Everything is a pure function of time (seconds from the scene's start) and of the scene's data, so a frame
+// never depends on the one before it. Keyframes: { t, ...values }; numbers blend smoothly between them.
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { EASE_IN_OUT, useScene } from "../lib/motion";
+import { EMOTIONS, Look, POSES, Person, type Face, type Pose } from "../puppet/rig";
+import { GROUND, foregroundOf, layersOf, rnd, type SetName } from "../puppet/sets";
+
+type Key = { t: number } & Record<string, unknown>;
+
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** The two keyframes around `t` and how far between them (0..1, eased). */
+function around(keys: Key[], t: number): [Key, Key, number] {
+  const ks = keys.length ? keys : [{ t: 0 }];
+  if (t <= ks[0]!.t) return [ks[0]!, ks[0]!, 0];
+  for (let i = 0; i < ks.length - 1; i++) {
+    const a = ks[i]!;
+    const b = ks[i + 1]!;
+    if (t <= b.t) {
+      const span = Math.max(1e-6, b.t - a.t);
+      const hold = b.cut === true; // a cut jumps instead of gliding
+      return [a, b, hold ? (t >= b.t ? 1 : 0) : EASE_IN_OUT(clamp01((t - a.t) / span))];
+    }
+  }
+  const last = ks[ks.length - 1]!;
+  return [last, last, 0];
+}
+
+const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
+
+function blendPose(a: Pose, b: Pose, k: number): Pose {
+  const arm = (x: [number, number], y: [number, number]): [number, number] => [
+    mix(x[0], y[0], k),
+    mix(x[1], y[1], k),
+  ];
+  return { l: arm(a.l, b.l), r: arm(a.r, b.r) };
+}
+function blendFace(a: Face, b: Face, k: number): Face {
+  return {
+    brow: mix(a.brow, b.brow, k),
+    browY: mix(a.browY, b.browY, k),
+    lid: mix(a.lid, b.lid, k),
+    smile: mix(a.smile, b.smile, k),
+    open: mix(a.open, b.open, k),
+  };
+}
+
+type Actor = {
+  id: string;
+  look: Look;
+  x: number;
+  y?: number;
+  scale?: number;
+  flip?: boolean;
+  keys?: Key[];
+  /** Seconds when this actor talks: [[from, to], ...]. The mouth flaps in time. */
+  speak?: Array<[number, number]>;
+  visible?: Array<[number, number]>;
+};
+
+function ActorView({ a, t }: { a: Actor; t: number }) {
+  if (a.visible && !a.visible.some(([f, to]) => t >= f && t <= to)) return null;
+  const [k0, k1, k] = around(a.keys ?? [{ t: 0 }], t);
+  const pose = blendPose(
+    POSES[String(k0.pose ?? "idle")] ?? POSES.idle!,
+    POSES[String(k1.pose ?? "idle")] ?? POSES.idle!,
+    k,
+  );
+  let face = blendFace(
+    EMOTIONS[String(k0.emotion ?? "neutral")] ?? EMOTIONS.neutral!,
+    EMOTIONS[String(k1.emotion ?? "neutral")] ?? EMOTIONS.neutral!,
+    k,
+  );
+  const talking = (a.speak ?? []).some(([f, to]) => t >= f && t <= to);
+  if (talking) {
+    const flap = 0.5 + 0.5 * Math.sin(t * 22 + a.x);
+    face = { ...face, open: Math.max(face.open, 0.25 + 0.6 * flap) };
+  }
+  const seed = a.x * 0.013 + a.id.length;
+  if (talking) {
+    // Hands move while a person talks: a slow swing of the shoulders and a quicker one at the elbows.
+    const sw = (ph: number) => Math.sin(t * 4.6 + seed + ph);
+    pose.r = [pose.r[0] + 9 * sw(0), pose.r[1] + 16 * sw(1.3)];
+    pose.l = [pose.l[0] + 6 * sw(2.1), pose.l[1] + 12 * sw(0.4)];
+  }
+  const phase = (t + seed) % 3.4;
+  const blink = phase < 0.14 ? Math.sin((phase / 0.14) * Math.PI) : 0;
+  const bob = Math.sin((t + seed) * 2.2) * 5;
+  const gaze: [number, number] = [
+    mix(num(k0.gx, 0), num(k1.gx, 0), k),
+    mix(num(k0.gy, 0), num(k1.gy, 0), k),
+  ];
+  const lean = mix(num(k0.lean, 0), num(k1.lean, 0), k) + Math.sin((t + seed) * 1.7) * 1.2;
+  const tilt = mix(num(k0.tilt, 0), num(k1.tilt, 0), k);
+  const hop = mix(num(k0.hop, 0), num(k1.hop, 0), k);
+  const sc = a.scale ?? 1.6;
+  const dx = mix(num(k0.dx, 0), num(k1.dx, 0), k);
+  return (
+    <g transform={`translate(${a.x + dx} ${(a.y ?? GROUND) + bob * 0.5 - hop}) scale(${sc})`}>
+      <ellipse cx={0} cy={4} rx={110} ry={16} fill="#000" opacity={0.18} />
+      <Person
+        look={a.look}
+        pose={pose}
+        face={face}
+        gaze={gaze}
+        lean={lean}
+        tilt={tilt}
+        blink={blink}
+        flip={a.flip}
+      />
+    </g>
+  );
+}
+
+type Crowd = {
+  x0: number;
+  x1: number;
+  rows: Array<{ y: number; scale: number; count: number; tone: string }>;
+  keys?: Key[];
+};
+
+function CrowdView({ c, t }: { c: Crowd; t: number }) {
+  const [k0, k1, k] = around(c.keys ?? [{ t: 0 }], t);
+  const shout = mix(num(k0.shout, 0.3), num(k1.shout, 0.3), k);
+  const rage = mix(num(k0.rage, 0), num(k1.rage, 0), k);
+  return (
+    <g>
+      {c.rows.map((row, ri) =>
+        Array.from({ length: row.count }).map((_, i) => {
+          const seed = ri * 31 + i;
+          const x = mix(c.x0, c.x1, (i + 0.5 * rnd(seed)) / row.count) + (rnd(seed + 3) - 0.5) * 40;
+          const h = 0.86 + rnd(seed + 5) * 0.3;
+          const beat = Math.sin(t * (6 + rnd(seed) * 4) + seed);
+          const open = clamp01(shout * (0.45 + 0.55 * Math.max(0, beat)));
+          const face: Face = { brow: 6 + 20 * rage, browY: -2, lid: 0.1, smile: -0.5, open };
+          const raise = rnd(seed + 9) < 0.45 * shout;
+          const pose = raise ? POSES.up! : POSES[rnd(seed + 11) < 0.5 ? "idle" : "hips"]!;
+          const tone = row.tone;
+          return (
+            <g
+              key={`${ri}-${i}`}
+              transform={`translate(${x} ${row.y + Math.sin(t * 3 + seed) * 5}) scale(${row.scale * h})`}
+            >
+              <Person
+                look={{
+                  skin: tone,
+                  hair: tone,
+                  hairStyle: "bald",
+                  shirt: tone,
+                  pants: tone,
+                  flat: tone,
+                  build: 1 + rnd(seed + 2) * 0.25,
+                }}
+                pose={pose}
+                face={face}
+                gaze={[0, 0]}
+                lean={Math.sin(t * 4 + seed) * 3}
+              />
+            </g>
+          );
+        }),
+      )}
+    </g>
+  );
+}
+
+type Item = {
+  id: string;
+  type: "menu" | "qr" | "phone" | "paper" | "tablet";
+  x: number;
+  y: number;
+  size?: number;
+  rot?: number;
+  text?: string;
+  keys?: Key[];
+};
+
+function QR({ s }: { s: number }) {
+  const n = 9;
+  const c = s / n;
+  return (
+    <g>
+      <rect
+        x={-s / 2 - 10}
+        y={-s / 2 - 10}
+        width={s + 20}
+        height={s + 20}
+        rx={10}
+        fill="#fff"
+        stroke={INK}
+        strokeWidth={6}
+      />
+      {Array.from({ length: n * n }).map((_, i) => {
+        const r = Math.floor(i / n);
+        const col = i % n;
+        const finder = (r < 3 && col < 3) || (r < 3 && col >= n - 3) || (r >= n - 3 && col < 3);
+        return finder || rnd(i + 4) > 0.5 ? (
+          <rect
+            key={i}
+            x={-s / 2 + col * c}
+            y={-s / 2 + r * c}
+            width={c * 0.92}
+            height={c * 0.92}
+            fill="#0f766e"
+          />
+        ) : null;
+      })}
+    </g>
+  );
+}
+const INK = "#3a2218";
+const LATIN = "'Inter','Helvetica Neue',Arial,sans-serif";
+
+/** What a phone shows: a QR to scan, the menu with the order highlighted, or the sent confirmation. */
+function PhoneScreen({
+  screen,
+  s,
+  dish,
+  since,
+}: {
+  screen: string;
+  s: number;
+  dish: string;
+  since: number;
+}) {
+  const fs = s * 0.045;
+  const w = s * 0.46;
+  const top = -s * 0.42;
+  if (screen === "qr") {
+    const sweep = ((since * 1.4) % 1) * s * 0.5;
+    return (
+      <g>
+        <g transform={`scale(${s / 520})`}>
+          <QR s={190} />
+        </g>
+        <rect
+          x={-w / 2 + 8}
+          y={-s * 0.26 + sweep}
+          width={w - 16}
+          height={s * 0.012}
+          fill="#14b8a6"
+          opacity={0.9}
+        />
+        <text
+          x={0}
+          y={s * 0.36}
+          textAnchor="middle"
+          fontSize={fs * 1.1}
+          fontWeight={700}
+          fill="#0f766e"
+          style={{ fontFamily: LATIN }}
+        >
+          Scan to order
+        </text>
+      </g>
+    );
+  }
+  if (screen === "sent") {
+    const pop = clamp01(since / 0.25);
+    return (
+      <g transform={`scale(${0.6 + 0.4 * pop})`}>
+        <circle cx={0} cy={-s * 0.05} r={s * 0.14} fill="#059669" />
+        <path
+          d={`M${-s * 0.07} ${-s * 0.05} l${s * 0.05} ${s * 0.06} l${s * 0.1} ${-s * 0.12}`}
+          fill="none"
+          stroke="#fff"
+          strokeWidth={s * 0.03}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <text
+          x={0}
+          y={s * 0.22}
+          textAnchor="middle"
+          fontSize={fs * 1.3}
+          fontWeight={800}
+          fill="#0f766e"
+          style={{ fontFamily: LATIN }}
+        >
+          Order sent
+        </text>
+      </g>
+    );
+  }
+  const rows = ["Caesar Salad", "Grilled Chicken", dish, "Chocolate Cake"];
+  const lines = dish.split(" ");
+  const pick = since > 0.9;
+  return (
+    <g>
+      <rect x={-w / 2} y={top} width={w} height={s * 0.09} fill="#0f766e" />
+      <text
+        x={0}
+        y={top + s * 0.06}
+        textAnchor="middle"
+        fontSize={fs * 1.2}
+        fontWeight={800}
+        fill="#fff"
+        style={{ fontFamily: LATIN }}
+      >
+        Menu
+      </text>
+      {rows.map((r, i) => {
+        const y = top + s * 0.12 + i * s * 0.17;
+        const hot = i === 2;
+        return (
+          <g key={i}>
+            <rect
+              x={-w / 2 + 8}
+              y={y}
+              width={w - 16}
+              height={s * 0.15}
+              rx={10}
+              fill={hot && pick ? "#d1fae5" : "#fff"}
+              stroke={hot && pick ? "#059669" : "#cfd8dc"}
+              strokeWidth={hot && pick ? 4 : 2}
+            />
+            {hot ? (
+              <g>
+                <text
+                  x={-w / 2 + 20}
+                  y={y + s * 0.065}
+                  fontSize={fs * 0.8}
+                  fontWeight={700}
+                  fill="#1f2a30"
+                  style={{ fontFamily: LATIN }}
+                >
+                  {lines.slice(0, 1).join(" ")}
+                </text>
+                <text
+                  x={-w / 2 + 20}
+                  y={y + s * 0.125}
+                  fontSize={fs * 0.82}
+                  fontWeight={700}
+                  fill="#1f2a30"
+                  style={{ fontFamily: LATIN }}
+                >
+                  {lines.slice(1).join(" ")}
+                </text>
+              </g>
+            ) : (
+              <text
+                x={-w / 2 + 20}
+                y={y + s * 0.095}
+                fontSize={fs * 0.9}
+                fontWeight={600}
+                fill="#1f2a30"
+                style={{ fontFamily: LATIN }}
+              >
+                {r}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {pick ? (
+        <g>
+          <rect
+            x={-w / 2 + 14}
+            y={s * 0.33}
+            width={w - 28}
+            height={s * 0.075}
+            rx={12}
+            fill="#059669"
+          />
+          <text
+            x={0}
+            y={s * 0.385}
+            textAnchor="middle"
+            fontSize={fs}
+            fontWeight={800}
+            fill="#fff"
+            style={{ fontFamily: LATIN }}
+          >
+            Order
+          </text>
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** The kitchen tablet: waiting, then a new ticket pops in. */
+function TabletScreen({
+  screen,
+  s,
+  dish,
+  table,
+  since,
+}: {
+  screen: string;
+  s: number;
+  dish: string;
+  table: string;
+  since: number;
+}) {
+  const w = s * 1.1;
+  const h = s * 0.74;
+  const fs = s * 0.05;
+  const words = dish.split(" ");
+  const pop = clamp01(since / 0.3);
+  return (
+    <g>
+      <rect x={-w / 2} y={-h / 2} width={w} height={s * 0.1} fill="#0f766e" />
+      <text
+        x={-w / 2 + 20}
+        y={-h / 2 + s * 0.07}
+        fontSize={fs * 1.1}
+        fontWeight={800}
+        fill="#fff"
+        style={{ fontFamily: LATIN }}
+      >
+        KITCHEN
+      </text>
+      {screen === "ticket" ? (
+        <g transform={`translate(0 ${(1 - pop) * -40}) scale(${0.9 + 0.1 * pop})`} opacity={pop}>
+          <rect
+            x={-w / 2 + 24}
+            y={-h / 2 + s * 0.16}
+            width={w * 0.52}
+            height={h * 0.66}
+            rx={14}
+            fill="#fff7d6"
+            stroke="#b58900"
+            strokeWidth={5}
+          />
+          <text
+            x={-w / 2 + 44}
+            y={-h / 2 + s * 0.26}
+            fontSize={fs * 0.95}
+            fontWeight={800}
+            fill="#3a2218"
+            style={{ fontFamily: LATIN }}
+          >
+            {table}
+          </text>
+          {[words.slice(0, 1).join(" "), words.slice(1, 2).join(" "), words.slice(2).join(" ")].map(
+            (ln, i) => (
+              <text
+                key={i}
+                x={-w / 2 + 44}
+                y={-h / 2 + s * 0.36 + i * fs * 1.25}
+                fontSize={fs * 1.05}
+                fontWeight={700}
+                fill="#1f2a30"
+                style={{ fontFamily: LATIN }}
+              >
+                {ln}
+              </text>
+            ),
+          )}
+          <rect
+            x={w / 2 - 190}
+            y={-h / 2 + s * 0.17}
+            width={110}
+            height={44}
+            rx={22}
+            fill={Math.floor(since * 3) % 2 ? "#059669" : "#10b981"}
+          />
+          <text
+            x={w / 2 - 135}
+            y={-h / 2 + s * 0.17 + 31}
+            textAnchor="middle"
+            fontSize={fs * 0.9}
+            fontWeight={800}
+            fill="#fff"
+            style={{ fontFamily: LATIN }}
+          >
+            NEW
+          </text>
+        </g>
+      ) : (
+        <text
+          x={0}
+          y={s * 0.05}
+          textAnchor="middle"
+          fontSize={fs}
+          fill="#7b8a93"
+          style={{ fontFamily: LATIN }}
+        >
+          Waiting for orders...
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** The time of the first keyframe that carries this screen name, so a screen can animate from when it began. */
+const firstKeyOf = (keys: Key[] | undefined, screen: unknown): number | undefined =>
+  (keys ?? []).find((k) => k.screen === screen)?.t;
+
+function ItemView({ it, t }: { it: Item; t: number }) {
+  const [k0, k1, k] = around(it.keys ?? [{ t: 0 }], t);
+  const o = mix(num(k0.o, 1), num(k1.o, 1), k);
+  if (o <= 0.001) return null;
+  const x = mix(num(k0.x, it.x), num(k1.x, it.x), k);
+  const y = mix(num(k0.y, it.y), num(k1.y, it.y), k);
+  const rot = mix(num(k0.rot, it.rot ?? 0), num(k1.rot, it.rot ?? 0), k);
+  const sc = mix(num(k0.s, 1), num(k1.s, 1), k);
+  const s = it.size ?? 220;
+  return (
+    <g opacity={o} transform={`translate(${x} ${y}) rotate(${rot}) scale(${sc})`}>
+      {it.type === "qr" ? <QR s={s} /> : null}
+      {it.type === "menu" || it.type === "paper" ? (
+        <g>
+          <path
+            d={`M${-s / 2} ${-s * 0.7} L${s / 2} ${-s * 0.7} L${s / 2 - 8} ${s * 0.1} L${s / 2} ${s * 0.7} L${-s / 2 + 10} ${s * 0.7} L${-s / 2} ${s * 0.2}Z`}
+            fill="#f7efdc"
+            stroke={INK}
+            strokeWidth={6}
+            strokeLinejoin="round"
+          />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <path
+              key={i}
+              d={`M${-s / 2 + 28} ${-s * 0.5 + i * s * 0.18} H${s / 2 - 36 - (i % 3) * 20}`}
+              stroke="#8a7a60"
+              strokeWidth={8}
+              strokeLinecap="round"
+            />
+          ))}
+          {it.type === "menu" ? (
+            <ellipse
+              cx={s * 0.12}
+              cy={s * 0.18}
+              rx={s * 0.2}
+              ry={s * 0.14}
+              fill="#9a5f36"
+              opacity={0.55}
+            />
+          ) : null}
+        </g>
+      ) : null}
+      {it.type === "phone" ? (
+        <g>
+          <rect
+            x={-s * 0.28}
+            y={-s * 0.5}
+            width={s * 0.56}
+            height={s}
+            rx={22}
+            fill="#26323a"
+            stroke={INK}
+            strokeWidth={6}
+          />
+          <rect
+            x={-s * 0.23}
+            y={-s * 0.42}
+            width={s * 0.46}
+            height={s * 0.84}
+            rx={12}
+            fill="#f4fbf8"
+          />
+          <g direction="ltr">
+            <PhoneScreen
+              screen={String(k0.screen ?? "qr")}
+              s={s}
+              dish={it.text ?? "Gnocchi Bruschetta"}
+              since={t - (firstKeyOf(it.keys, k0.screen) ?? 0)}
+            />
+          </g>
+        </g>
+      ) : null}
+      {it.type === "tablet" ? (
+        <g>
+          <rect
+            x={-s * 0.6}
+            y={-s * 0.42}
+            width={s * 1.2}
+            height={s * 0.84}
+            rx={26}
+            fill="#1d262c"
+            stroke={INK}
+            strokeWidth={7}
+          />
+          <rect
+            x={-s * 0.55}
+            y={-s * 0.37}
+            width={s * 1.1}
+            height={s * 0.74}
+            rx={10}
+            fill="#f4f6f7"
+          />
+          <g direction="ltr">
+            <TabletScreen
+              screen={String(k0.screen ?? "idle")}
+              s={s}
+              dish={it.text ?? "Gnocchi Bruschetta"}
+              table="TABLE 5"
+              since={t - (firstKeyOf(it.keys, "ticket") ?? 0)}
+            />
+          </g>
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+type Bubble = {
+  t: number;
+  dur: number;
+  text: string;
+  x: number;
+  y: number;
+  dir?: "rtl" | "ltr";
+  size?: number;
+  tone?: string;
+  thought?: boolean;
+};
+
+function BubbleView({ b, t }: { b: Bubble; t: number }) {
+  const local = t - b.t;
+  if (local < 0 || local > b.dur) return null;
+  const pop = EASE_IN_OUT(clamp01(local / 0.18));
+  const out = clamp01((b.dur - local) / 0.12);
+  const size = b.size ?? 64;
+  // "|" breaks the text into lines.
+  const lines = b.text.split("|");
+  const longest = Math.max(...lines.map((l) => l.length));
+  const w = Math.max(220, longest * size * 0.55 + 90);
+  const h = size * (1.25 * lines.length + 0.65);
+  const font = "'IBM Plex Sans Arabic','Geeza Pro','Segoe UI',Inter,sans-serif";
+  const fill = b.tone ?? "#fff";
+  const label = lines.map((ln, i) => (
+    <text
+      key={i}
+      x={0}
+      y={-h / 2 + size * (1.15 + 1.25 * i)}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight={800}
+      fill={INK}
+      direction={b.dir ?? "rtl"}
+      style={{ fontFamily: font }}
+    >
+      {ln}
+    </text>
+  ));
+  if (b.thought) {
+    // A cloud with small circles trailing down to the thinker's head.
+    const bumps = Math.max(8, Math.round(w / 80));
+    return (
+      <g transform={`translate(${b.x} ${b.y}) scale(${pop * out})`}>
+        <g fill={fill} stroke={INK} strokeWidth={7}>
+          <circle cx={-w * 0.12} cy={h / 2 + 100} r={14} />
+          <circle cx={-w * 0.16} cy={h / 2 + 62} r={22} />
+          <circle cx={-w * 0.2} cy={h / 2 + 26} r={32} />
+          {Array.from({ length: bumps }).map((_, i) => {
+            const a = (i / bumps) * Math.PI * 2;
+            return (
+              <ellipse
+                key={i}
+                cx={Math.cos(a) * (w / 2 - 6)}
+                cy={Math.sin(a) * (h / 2 - 4)}
+                rx={w / 5.5}
+                ry={h / 3}
+              />
+            );
+          })}
+        </g>
+        <ellipse cx={0} cy={0} rx={w / 2} ry={h / 2 + 2} fill={fill} />
+        {label}
+      </g>
+    );
+  }
+  return (
+    <g transform={`translate(${b.x} ${b.y}) scale(${pop * out})`}>
+      <path
+        d={`M${-w / 2} ${-h / 2} h${w} a30 30 0 0 1 30 30 v${h - 60} a30 30 0 0 1 -30 30 h${-w / 2 + 30} l-24 40 l-6 -40 h${-w / 2 + 0} a30 30 0 0 1 -30 -30 v${-(h - 60)} a30 30 0 0 1 30 -30z`}
+        fill={fill}
+        stroke={INK}
+        strokeWidth={7}
+        strokeLinejoin="round"
+      />
+      {label}
+    </g>
+  );
+}
+
+export type PuppetProps = {
+  set: SetName;
+  camera: Key[];
+  actors: Actor[];
+  crowd?: Crowd;
+  items?: Item[];
+  bubbles?: Bubble[];
+  shake?: Array<{ t: number; dur: number; amp: number }>;
+  tint?: string;
+};
+
+export const Puppet: React.FC<PuppetProps> = ({
+  set,
+  camera,
+  actors,
+  crowd,
+  items,
+  bubbles,
+  shake,
+  tint,
+}) => {
+  const { t } = useScene();
+  const [c0, c1, ck] = around(camera ?? [{ t: 0 }], t);
+  const cam = {
+    x: mix(num(c0.x, 540), num(c1.x, 540), ck),
+    y: mix(num(c0.y, 960), num(c1.y, 960), ck),
+    z: mix(num(c0.z, 1), num(c1.z, 1), ck),
+  };
+  const sh = (shake ?? []).reduce(
+    (s, e) => (t >= e.t && t <= e.t + e.dur ? s + e.amp * (1 - (t - e.t) / e.dur) : s),
+    0,
+  );
+  const jx = sh * Math.sin(t * 90);
+  const jy = sh * Math.cos(t * 77);
+  const layer = (depth: number): string => {
+    const z = 1 + (cam.z - 1) * depth;
+    const fx = 540 + (cam.x - 540) * depth;
+    const fy = 960 + (cam.y - 960) * depth;
+    return `translate(${540 + jx} ${960 + jy}) scale(${z}) translate(${-fx} ${-fy})`;
+  };
+  const layers = layersOf(set);
+  const stage = (
+    <g transform={layer(1)}>
+      {crowd ? <CrowdView c={crowd} t={t} /> : null}
+      {[...actors]
+        .sort((a, b) => (a.y ?? GROUND) - (b.y ?? GROUND))
+        .map((a) => (
+          <ActorView key={a.id} a={a} t={t} />
+        ))}
+      {foregroundOf(set)}
+      {(items ?? []).map((it) => (
+        <ItemView key={it.id} it={it} t={t} />
+      ))}
+      {(bubbles ?? []).map((b, i) => (
+        <BubbleView key={i} b={b} t={t} />
+      ))}
+    </g>
+  );
+  return (
+    <AbsoluteFill style={{ background: "#f6e6b4" }}>
+      <svg width="100%" height="100%" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+        {layers.map((l, i) => (
+          <g key={i} transform={layer(l.depth)}>
+            {l.node}
+          </g>
+        ))}
+        {stage}
+        {tint ? <rect width={1080} height={1920} fill={tint} opacity={0.18} /> : null}
+      </svg>
+    </AbsoluteFill>
+  );
+};
