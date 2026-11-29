@@ -2,7 +2,7 @@
 // Voices every line of script.md: one WAV per line (voice/<id>.wav), a manifest with hashes, and a copy of the
 // choice in video.json. Lines whose text, voice, speed and seed are unchanged are kept, so a re-run costs nothing.
 // Never reads API keys; refuses cloning without recorded consent (and no provider here can clone yet).
-// Usage: node voice.mjs <project-dir> [--provider kokoro|3arab|test] [--voice id] [--speed 1] [--seed 1]
+// Usage: node voice.mjs <project-dir> [--provider kokoro|3arab|gemini|test] [--voice id] [--speed 1] [--seed 1]
 //        [--only l1,l2] [--force] [--clone sample.wav --consent self|consent-file]
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -66,6 +66,21 @@ export function voiceProject({ dir, video, lines, opts, providers = PROVIDERS, i
   };
   const done = [];
   const kept = [];
+  const skipped = (l) => {
+    const key = sha(JSON.stringify([id, voice, speed, seed, l.text]));
+    const before = old.lines?.[l.id];
+    return (
+      (only && !only.has(l.id)) ||
+      (!opts.force && before?.key === key && io.exists(path.join(dir, `voice/${l.id}.wav`)))
+    );
+  };
+  if (provider.network && !opts.allowNetwork) {
+    const todo = lines.filter((l) => !skipped(l));
+    const chars = todo.reduce((n, l) => n + l.text.length, 0);
+    throw new Error(
+      `This voice sends text to an online service (${id}). It would send ${todo.length} line(s), ${chars} characters. Tell the user, and run again with --allow-network only after they agree.`,
+    );
+  }
   io.mkdir(path.join(dir, "voice"));
   for (const l of lines) {
     const file = `voice/${l.id}.wav`;
@@ -108,7 +123,7 @@ function main() {
   let parsed;
   try {
     parsed = parseArgs(process.argv.slice(2), {
-      booleans: ["force"],
+      booleans: ["force", "allow-network"],
       strings: ["provider", "voice", "speed", "seed", "only", "clone", "consent"],
     });
   } catch (e) {
@@ -123,7 +138,7 @@ function main() {
   }
   if (!positional[0]) {
     console.error(
-      "Usage: node voice.mjs <project-dir> [--provider kokoro|3arab|test] [--voice id] [--speed 1] [--seed 1] [--only l1,l2] [--force]",
+      "Usage: node voice.mjs <project-dir> [--provider kokoro|3arab|gemini|test] [--voice id] [--speed 1] [--seed 1] [--only l1,l2] [--force]",
     );
     process.exit(2);
   }
@@ -178,6 +193,7 @@ function main() {
           .map((s) => s.trim())
           .filter(Boolean),
         force: flags.force,
+        allowNetwork: flags["allow-network"],
       },
     });
   } catch (e) {

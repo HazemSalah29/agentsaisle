@@ -69,6 +69,10 @@ export function voiceGuidance(manifest) {
     out.push(
       "The Arabic voice carries an inaudible watermark added by the model; do not remove it.",
     );
+  if (manifest.provider === "gemini")
+    out.push(
+      "The voice was made by Google's Gemini speech service, which received the script lines. Check the Gemini API terms for commercial use and any disclosure it asks for (TODO(verify)).",
+    );
   return out;
 }
 

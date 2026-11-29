@@ -100,6 +100,72 @@ describe("video-voice python providers", () => {
   });
 });
 
+describe("video-voice gemini provider", () => {
+  it("asks the runner for the one key, sends the language, and never puts text or key in arguments", async () => {
+    const { PROVIDERS } = await loadScript<Providers>("video-voice", "scripts/providers.mjs");
+    const calls: { args: string[]; opts?: Loose }[] = [];
+    const run = (_cmd: string, args: string[], opts?: Loose) => {
+      calls.push({ args, opts });
+      return { status: 0, stdout: '{"model":"gemini-3.8-flash-tts"}\n', stderr: "" };
+    };
+    const g = PROVIDERS.gemini!;
+    expect(g.network).toBe(true);
+    const r = g.synthesize({
+      text: "أهلًا",
+      voice: "Charon::calm",
+      speed: 1,
+      seed: 1,
+      lang: "ar",
+      out: "/o.wav",
+      run,
+    });
+    expect(r.model).toBe("gemini-3.8-flash-tts");
+    const c = calls[0]!;
+    expect(c.args[0]).toBe(skillFile("video-voice", "providers/tts_gemini.py"));
+    expect(c.args.slice(-2)).toEqual(["--lang", "ar"]);
+    expect(c.opts?.passEnv).toEqual(["GEMINI_API_KEY"]);
+    expect(c.args.join(" ")).not.toMatch(/أهلًا|AIza|AQ\./);
+    expect(PROVIDERS.kokoro!.network).toBe(false);
+  });
+
+  it("refuses to send text until the caller agrees, and says how much would be sent", async () => {
+    const { voiceProject } = await loadScript<Loose>("video-voice", "scripts/voice.mjs");
+    const dir = project("# t\n[l1] مرحبا بكم.\n[l2] اهلا.\n", { meta: { lang: "ar" } });
+    const written: string[] = [];
+    const io = {
+      exists: () => false,
+      readFile: () => "",
+      readBinary: () => Buffer.alloc(0),
+      write: (f: string) => written.push(f),
+      mkdir: () => undefined,
+      run: () => ({ status: 0, stdout: "", stderr: "" }),
+    };
+    const lines = [
+      { id: "l1", text: "مرحبا بكم." },
+      { id: "l2", text: "اهلا." },
+    ];
+    expect(() =>
+      voiceProject({
+        dir,
+        video: { meta: { lang: "ar" } },
+        lines,
+        opts: { provider: "gemini" },
+        io,
+      }),
+    ).toThrow(/sends text to an online service.*2 line\(s\), 15 characters.*--allow-network/);
+    expect(written).toEqual([]);
+  });
+
+  it("the script reads the key only from the environment and is declared in the meta", () => {
+    const py = readFileSync(skillFile("video-voice", "providers/tts_gemini.py"), "utf8");
+    expect(py).toContain('os.environ.get("GEMINI_API_KEY"');
+    expect(py).not.toMatch(/AIza|AQ\.[A-Za-z0-9]/);
+    const meta = readFileSync(skillFile("video-voice", "skill.meta.yaml"), "utf8");
+    expect(meta).toMatch(/network: true/);
+    expect(meta).toMatch(/needs_api_keys: \[GEMINI_API_KEY\]/);
+  });
+});
+
 describe("video-voice failure reports", () => {
   it("shows the adapter's own error line rather than the warnings around it", async () => {
     const { PROVIDERS } = await loadScript<Providers>("video-voice", "scripts/providers.mjs");
