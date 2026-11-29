@@ -516,7 +516,7 @@ export function puppetProblems(props) {
       out.push(`bubbles: a list of up to ${PUPPET.bubbles}`);
     else
       p.bubbles.forEach((b, i) => {
-        if (!isText(b?.text, PUPPET.bubbleText))
+        if (!b?.icon && !isText(b?.text, PUPPET.bubbleText))
           out.push(`bubbles[${i}].text: up to ${PUPPET.bubbleText} characters`);
         if (!num(b?.t) || !num(b?.dur)) out.push(`bubbles[${i}]: t and dur in seconds`);
       });

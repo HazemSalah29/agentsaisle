@@ -78,6 +78,13 @@ describe("puppet rules", () => {
     expect(bad.join("\n")).toMatch(/actors\[0\]\.id/);
     expect(bad.join("\n")).toMatch(/bubbles\[0\]\.text/);
     expect(puppetProblems({})).not.toEqual([]);
+    const ok = puppetProblems({
+      set: "restaurant",
+      camera: [{ t: 0 }],
+      actors: [],
+      bubbles: [{ icon: "mute", thought: true, t: 1, dur: 1 }],
+    });
+    expect(ok).toEqual([]);
   });
 });
 

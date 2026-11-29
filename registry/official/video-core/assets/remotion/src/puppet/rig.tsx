@@ -6,11 +6,12 @@ import React from "react";
 export type Look = {
   skin: string;
   hair: string;
-  hairStyle: "quiff" | "bun" | "bald" | "short" | "hijab";
+  hairStyle: "quiff" | "bun" | "bald" | "short" | "hijab" | "curly" | "bob";
   shirt: string;
   pants: string;
   shoes?: string;
   mustache?: boolean;
+  stubble?: boolean;
   glasses?: boolean;
   earrings?: boolean;
   apron?: string;
@@ -140,6 +141,35 @@ function Hair({ look }: { look: Look }) {
           strokeWidth={SW}
           strokeLinejoin="round"
         />
+      );
+    case "curly":
+      return (
+        <g fill={c} stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+          {Array.from({ length: 9 }).map((_, i) => {
+            const a = Math.PI + (i / 8) * Math.PI;
+            return (
+              <circle
+                key={i}
+                cx={Math.cos(a) * 92}
+                cy={-690 + Math.sin(a) * 96}
+                r={i % 2 ? 34 : 40}
+              />
+            );
+          })}
+          <path d="M-96 -650 C-106 -740 -50 -770 4 -770 C64 -770 108 -736 96 -650 C80 -690 50 -700 20 -696 C-10 -716 -60 -704 -96 -650Z" />
+          {[-50, -10, 34, 66].map((x, i) => (
+            <circle key={`f${i}`} cx={x} cy={-712 + (i % 2) * 8} r={20} />
+          ))}
+        </g>
+      );
+    case "bob":
+      return (
+        <g fill={c} stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+          {/* shoulder-length sides that frame the face without covering it */}
+          <path d="M-100 -668 C-120 -600 -116 -540 -96 -496 L-52 -500 C-70 -540 -72 -600 -70 -664Z" />
+          <path d="M100 -668 C120 -600 116 -540 96 -496 L52 -500 C70 -540 72 -600 70 -664Z" />
+          <path d="M-100 -650 C-114 -764 -52 -800 4 -800 C70 -800 118 -762 100 -650 C84 -692 56 -706 30 -712 C10 -690 -40 -690 -60 -714 C-84 -702 -96 -682 -100 -650Z" />
+        </g>
       );
     case "bun":
       return (
@@ -427,6 +457,22 @@ export const Person: React.FC<PersonProps> = ({
                 fill="none"
                 strokeLinecap="round"
               />
+            ) : null}
+            {look.stubble && !flat ? (
+              <g fill={INK} opacity={0.38}>
+                {Array.from({ length: 34 }).map((_, i) => {
+                  const a = 0.12 * Math.PI + (i / 33) * 0.76 * Math.PI;
+                  const rr = 64 + ((i * 37) % 22);
+                  return (
+                    <circle
+                      key={i}
+                      cx={Math.cos(a) * 80}
+                      cy={-640 + Math.sin(a) * rr * 0.98}
+                      r={2.6}
+                    />
+                  );
+                })}
+              </g>
             ) : null}
             {look.mustache && !flat ? (
               <path

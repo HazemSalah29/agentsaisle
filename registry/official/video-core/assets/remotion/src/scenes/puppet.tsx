@@ -48,6 +48,47 @@ function blendFace(a: Face, b: Face, k: number): Face {
   };
 }
 
+/** Sweat drops running down and question marks wobbling around a head (local units, head at about y = -640). */
+function PanicFx({ t }: { t: number }) {
+  return (
+    <g>
+      {[0, 1, 2].map((i) => {
+        const ph = (t * 1.4 + i * 0.37) % 1;
+        const x = i === 1 ? 128 : i === 0 ? -128 : 110;
+        const y = -760 + ph * 150 + i * 14;
+        return (
+          <path
+            key={i}
+            d={`M${x} ${y} q-18 30 0 44 q18 -14 0 -44z`}
+            fill="#8fd3f4"
+            stroke={INK}
+            strokeWidth={5}
+            opacity={1 - ph * 0.6}
+          />
+        );
+      })}
+      {[0, 1].map((i) => (
+        <text
+          key={i}
+          x={i ? 150 : -160}
+          y={-780 + Math.sin(t * 6 + i * 2) * 14}
+          fontSize={i ? 96 : 120}
+          fontWeight={900}
+          fill="#ffd166"
+          stroke={INK}
+          strokeWidth={5}
+          paintOrder="stroke"
+          textAnchor="middle"
+          transform={`rotate(${i ? 14 : -14} ${i ? 150 : -160} -800)`}
+          style={{ fontFamily: "Inter, sans-serif" }}
+        >
+          ?
+        </text>
+      ))}
+    </g>
+  );
+}
+
 type Actor = {
   id: string;
   look: Look;
@@ -96,6 +137,8 @@ function ActorView({ a, t }: { a: Actor; t: number }) {
   const lean = mix(num(k0.lean, 0), num(k1.lean, 0), k) + Math.sin((t + seed) * 1.7) * 1.2;
   const tilt = mix(num(k0.tilt, 0), num(k1.tilt, 0), k);
   const hop = mix(num(k0.hop, 0), num(k1.hop, 0), k);
+  const squash = mix(num(k0.sq, 1), num(k1.sq, 1), k);
+  const panic = String(k0.fx ?? "") === "panic" && t >= k0.t;
   const sc = a.scale ?? 1.6;
   const dx = mix(num(k0.dx, 0), num(k1.dx, 0), k);
   return (
@@ -110,7 +153,9 @@ function ActorView({ a, t }: { a: Actor; t: number }) {
         tilt={tilt}
         blink={blink}
         flip={a.flip}
+        squash={squash}
       />
+      {panic ? <PanicFx t={t - num(k0.t, 0)} /> : null}
     </g>
   );
 }
@@ -212,6 +257,19 @@ function QR({ s }: { s: number }) {
   );
 }
 const INK = "#3a2218";
+/** Greedy word wrap to at most `max` characters per line. */
+const wrap = (text: string, max: number): string[] => {
+  const out: string[] = [];
+  let cur = "";
+  for (const w of text.split(" ")) {
+    if (cur && (cur + " " + w).length > max) {
+      out.push(cur);
+      cur = w;
+    } else cur = cur ? cur + " " + w : w;
+  }
+  if (cur) out.push(cur);
+  return out;
+};
 const LATIN = "'Inter','Helvetica Neue',Arial,sans-serif";
 
 /** What a phone shows: a QR to scan, the menu with the order highlighted, or the sent confirmation. */
@@ -286,7 +344,7 @@ function PhoneScreen({
     );
   }
   const rows = ["Caesar Salad", "Grilled Chicken", dish, "Chocolate Cake"];
-  const lines = dish.split(" ");
+  const lines = wrap(dish, 14);
   const pick = since > 0.9;
   return (
     <g>
@@ -319,26 +377,19 @@ function PhoneScreen({
             />
             {hot ? (
               <g>
-                <text
-                  x={-w / 2 + 20}
-                  y={y + s * 0.065}
-                  fontSize={fs * 0.8}
-                  fontWeight={700}
-                  fill="#1f2a30"
-                  style={{ fontFamily: LATIN }}
-                >
-                  {lines.slice(0, 1).join(" ")}
-                </text>
-                <text
-                  x={-w / 2 + 20}
-                  y={y + s * 0.125}
-                  fontSize={fs * 0.82}
-                  fontWeight={700}
-                  fill="#1f2a30"
-                  style={{ fontFamily: LATIN }}
-                >
-                  {lines.slice(1).join(" ")}
-                </text>
+                {lines.slice(0, 3).map((ln, li) => (
+                  <text
+                    key={li}
+                    x={-w / 2 + 20}
+                    y={y + s * (0.05 + li * 0.04)}
+                    fontSize={fs * 0.66}
+                    fontWeight={700}
+                    fill="#1f2a30"
+                    style={{ fontFamily: LATIN }}
+                  >
+                    {ln}
+                  </text>
+                ))}
               </g>
             ) : (
               <text
@@ -374,7 +425,7 @@ function PhoneScreen({
             fill="#fff"
             style={{ fontFamily: LATIN }}
           >
-            Order
+            Order Now
           </text>
         </g>
       ) : null}
@@ -399,7 +450,7 @@ function TabletScreen({
   const w = s * 1.1;
   const h = s * 0.74;
   const fs = s * 0.05;
-  const words = dish.split(" ");
+  const words = wrap(dish, 14);
   const pop = clamp01(since / 0.3);
   return (
     <g>
@@ -436,21 +487,19 @@ function TabletScreen({
           >
             {table}
           </text>
-          {[words.slice(0, 1).join(" "), words.slice(1, 2).join(" "), words.slice(2).join(" ")].map(
-            (ln, i) => (
-              <text
-                key={i}
-                x={-w / 2 + 44}
-                y={-h / 2 + s * 0.36 + i * fs * 1.25}
-                fontSize={fs * 1.05}
-                fontWeight={700}
-                fill="#1f2a30"
-                style={{ fontFamily: LATIN }}
-              >
-                {ln}
-              </text>
-            ),
-          )}
+          {words.slice(0, 4).map((ln, i) => (
+            <text
+              key={i}
+              x={-w / 2 + 44}
+              y={-h / 2 + s * 0.36 + i * fs * 1.25}
+              fontSize={fs * 1.05}
+              fontWeight={700}
+              fill="#1f2a30"
+              style={{ fontFamily: LATIN }}
+            >
+              {ln}
+            </text>
+          ))}
           <rect
             x={w / 2 - 190}
             y={-h / 2 + s * 0.17}
@@ -617,10 +666,10 @@ function BubbleView({ b, t }: { b: Bubble; t: number }) {
   const out = clamp01((b.dur - local) / 0.12);
   const size = b.size ?? 64;
   // "|" breaks the text into lines.
-  const lines = b.text.split("|");
+  const lines = (b.text ?? "").split("|");
   const longest = Math.max(...lines.map((l) => l.length));
-  const w = Math.max(220, longest * size * 0.55 + 90);
-  const h = size * (1.25 * lines.length + 0.65);
+  const w = b.icon ? 330 : Math.max(220, longest * size * 0.55 + 90);
+  const h = b.icon ? 250 : size * (1.25 * lines.length + 0.65);
   const font = "'IBM Plex Sans Arabic','Geeza Pro','Segoe UI',Inter,sans-serif";
   const fill = b.tone ?? "#fff";
   const label = lines.map((ln, i) => (
@@ -638,6 +687,37 @@ function BubbleView({ b, t }: { b: Bubble; t: number }) {
       {ln}
     </text>
   ));
+  if (b.banner) {
+    // A rounded on-screen text card in the brand colour.
+    const bw = Math.max(300, longest * size * 0.56 + 120);
+    const rise = (1 - pop) * 30;
+    return (
+      <g transform={`translate(${b.x} ${b.y + rise}) scale(${out})`} opacity={pop}>
+        <rect
+          x={-bw / 2}
+          y={-size * 0.95}
+          width={bw}
+          height={size * 1.9}
+          rx={size * 0.5}
+          fill="#059669"
+          stroke={INK}
+          strokeWidth={7}
+        />
+        <text
+          x={0}
+          y={size * 0.33}
+          textAnchor="middle"
+          fontSize={size}
+          fontWeight={800}
+          fill="#fff"
+          direction={b.dir ?? "rtl"}
+          style={{ fontFamily: font }}
+        >
+          {b.text}
+        </text>
+      </g>
+    );
+  }
   if (b.thought) {
     // A cloud with small circles trailing down to the thinker's head.
     const bumps = Math.max(8, Math.round(w / 80));
@@ -661,7 +741,15 @@ function BubbleView({ b, t }: { b: Bubble; t: number }) {
           })}
         </g>
         <ellipse cx={0} cy={0} rx={w / 2} ry={h / 2 + 2} fill={fill} />
-        {label}
+        {b.icon === "mute" ? (
+          <g stroke={INK} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round">
+            <path d="M-70 -28 h38 l52 -42 v140 l-52 -42 h-38z" fill="#7b868e" />
+            <path d="M44 -34 q26 34 0 68 M72 -56 q44 56 0 112" fill="none" opacity={0.55} />
+            <path d="M-86 -86 L96 96 M96 -86 L-86 96" stroke="#e5383b" strokeWidth={20} />
+          </g>
+        ) : (
+          label
+        )}
       </g>
     );
   }
@@ -688,6 +776,10 @@ export type PuppetProps = {
   bubbles?: Bubble[];
   shake?: Array<{ t: number; dur: number; amp: number }>;
   tint?: string;
+  /** Paper grain over the picture. */
+  grain?: boolean;
+  /** The branded end card fading in over a blurred, dimmed scene. */
+  endcard?: { t: number; title: string; sub: string; cta: string };
 };
 
 export const Puppet: React.FC<PuppetProps> = ({
@@ -699,6 +791,8 @@ export const Puppet: React.FC<PuppetProps> = ({
   bubbles,
   shake,
   tint,
+  grain,
+  endcard,
 }) => {
   const { t } = useScene();
   const [c0, c1, ck] = around(camera ?? [{ t: 0 }], t);
@@ -737,9 +831,16 @@ export const Puppet: React.FC<PuppetProps> = ({
       ))}
     </g>
   );
+  const endK = endcard ? EASE_IN_OUT(clamp01((t - endcard.t) / 0.7)) : 0;
   return (
     <AbsoluteFill style={{ background: "#f6e6b4" }}>
-      <svg width="100%" height="100%" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 1080 1920"
+        preserveAspectRatio="xMidYMid slice"
+        style={{ filter: endK ? `blur(${endK * 14}px) brightness(${1 - endK * 0.55})` : undefined }}
+      >
         {layers.map((l, i) => (
           <g key={i} transform={layer(l.depth)}>
             {l.node}
@@ -747,7 +848,75 @@ export const Puppet: React.FC<PuppetProps> = ({
         ))}
         {stage}
         {tint ? <rect width={1080} height={1920} fill={tint} opacity={0.18} /> : null}
+        {grain ? (
+          <g style={{ mixBlendMode: "multiply" }}>
+            <filter id="paper" x="0" y="0" width="100%" height="100%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.9"
+                numOctaves={2}
+                seed={7}
+                result="n"
+              />
+              <feColorMatrix
+                in="n"
+                type="matrix"
+                values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.5 -0.12"
+              />
+            </filter>
+            <rect width={1080} height={1920} filter="url(#paper)" opacity={0.55} />
+          </g>
+        ) : null}
       </svg>
+      {endcard && endK > 0 ? (
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: endK }}>
+          <div
+            style={{
+              transform: `translateY(${(1 - endK) * 40}px) scale(${0.94 + 0.06 * endK})`,
+              textAlign: "center",
+              fontFamily: "'IBM Plex Sans Arabic','Geeza Pro',Inter,sans-serif",
+            }}
+          >
+            <div
+              style={{
+                fontSize: 150,
+                fontWeight: 900,
+                color: "#fff",
+                letterSpacing: -4,
+                lineHeight: 1,
+              }}
+            >
+              {endcard.title}
+            </div>
+            <div
+              style={{
+                width: 260,
+                height: 12,
+                background: "#10b981",
+                borderRadius: 6,
+                margin: "34px auto",
+              }}
+            />
+            <div style={{ fontSize: 74, fontWeight: 800, color: "#d1fae5", direction: "ltr" }}>
+              {endcard.sub}
+            </div>
+            <div
+              style={{
+                marginTop: 56,
+                display: "inline-block",
+                fontSize: 58,
+                fontWeight: 800,
+                color: "#052e2b",
+                background: "#34d399",
+                padding: "26px 56px",
+                borderRadius: 60,
+              }}
+            >
+              {endcard.cta}
+            </div>
+          </div>
+        </AbsoluteFill>
+      ) : null}
     </AbsoluteFill>
   );
 };
