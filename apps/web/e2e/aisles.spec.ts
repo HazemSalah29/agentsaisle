@@ -5,8 +5,14 @@ import path from "node:path";
 const registry = JSON.parse(
   readFileSync(path.join(__dirname, "..", "public", "registry.json"), "utf8"),
 ) as {
-  aisles: Array<{ id: string; name: string }>;
-  skills: Array<{ name: string; niche?: string; tested?: unknown; source: string }>;
+  aisles: Array<{ id: string; name: string; niches: string[] }>;
+  skills: Array<{
+    name: string;
+    niche?: string;
+    internal?: boolean;
+    tested?: unknown;
+    source: string;
+  }>;
 };
 
 test.describe("aisles", () => {
@@ -39,7 +45,12 @@ test.describe("aisles", () => {
   });
 
   test("an aisle with no skills says coming soon", async ({ page }) => {
-    await page.goto("/aisles/media");
+    // Whichever aisle is empty right now; when every aisle has a skill there is nothing to check.
+    const empty = registry.aisles.find(
+      (a) => !registry.skills.some((s) => !s.internal && s.niche && a.niches.includes(s.niche)),
+    );
+    test.skip(!empty, "every aisle has at least one skill");
+    await page.goto(`/aisles/${empty!.id}`);
     await expect(page.getByRole("heading", { name: "Coming soon", level: 2 })).toBeVisible();
   });
 

@@ -27,9 +27,16 @@ function isOurPython(file, root = skillsRoot()) {
   return SKILL_NAME.test(rel.split(path.sep)[0]);
 }
 
+/** The only credential variable a script may receive, and only when its caller names it (the Gemini voice). */
+export const PASSABLE = Object.freeze(["GEMINI_API_KEY"]);
+
 /** A copy of `env` without variables whose names look like credentials. */
-export function scrubEnv(env = process.env) {
-  return Object.fromEntries(Object.entries(env).filter(([k]) => !SECRET_NAME.test(k)));
+export function scrubEnv(env = process.env, pass = []) {
+  for (const n of pass)
+    if (!PASSABLE.includes(n)) throw new Error(`Refused: ${n} may not be passed to a program.`);
+  return Object.fromEntries(
+    Object.entries(env).filter(([k]) => pass.includes(k) || !SECRET_NAME.test(k)),
+  );
 }
 
 /** Throws when the call is not allowed. Exported so tests (and callers) can check without running. */
@@ -77,7 +84,11 @@ export function resolveCommand(cmd, home = os.homedir()) {
  * Run an allowed program and wait for it. Returns { status, stdout, stderr, error }.
  * `spawn` is injectable for tests.
  */
-export function run(cmd, args, { cwd, timeoutMs = 600_000, env, spawn = spawnSync, home } = {}) {
+export function run(
+  cmd,
+  args,
+  { cwd, timeoutMs = 600_000, env, spawn = spawnSync, home, passEnv = [] } = {},
+) {
   assertAllowed(cmd, args);
   const r = spawn(resolveCommand(cmd, home), args, {
     cwd,
@@ -85,7 +96,7 @@ export function run(cmd, args, { cwd, timeoutMs = 600_000, env, spawn = spawnSyn
     shell: false,
     timeout: timeoutMs,
     maxBuffer: 64 * 1024 * 1024,
-    env: scrubEnv(env ?? process.env),
+    env: scrubEnv(env ?? process.env, passEnv),
   });
   return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "", error: r.error };
 }

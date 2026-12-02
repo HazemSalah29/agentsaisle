@@ -3,6 +3,7 @@ import type React from "react";
 import { Chart, Code, Terminal } from "./dev";
 import { Nodes, RateLimit, RequestFlow, Sequence } from "./diagrams";
 import { Kinetic } from "./kinetic";
+import { Puppet } from "./puppet";
 import { Broll, Screen } from "./media";
 import { List, NumberScene, Quote, Steps, Title, Versus } from "./text";
 
@@ -24,4 +25,5 @@ export const SCENES: Record<string, React.FC<any>> = {
   broll: Broll,
   kinetic: Kinetic,
   screen: Screen,
+  puppet: Puppet,
 };

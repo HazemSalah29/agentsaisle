@@ -57,7 +57,36 @@ const GOOD: Loose = {
   broll: { asset: "pic" },
   kinetic: { text: "Ship it", emph: ["ship"] },
   screen: { asset: "rec", callouts: [{ text: "Paste a URL", at: 1 }] },
+  puppet: {
+    set: "street",
+    camera: [{ t: 0 }],
+    actors: [{ id: "waiter", look: { skin: "#e8a96f" }, x: 300 }],
+  },
 };
+
+describe("puppet rules", () => {
+  it("names what is wrong with a puppet scene", async () => {
+    const { puppetProblems } = await rules();
+    const bad = puppetProblems({
+      set: "moon",
+      camera: [],
+      actors: [{ id: "A b" }],
+      bubbles: [{ text: "", t: 1 }],
+    });
+    expect(bad.join("\n")).toMatch(/set:/);
+    expect(bad.join("\n")).toMatch(/camera:/);
+    expect(bad.join("\n")).toMatch(/actors\[0\]\.id/);
+    expect(bad.join("\n")).toMatch(/bubbles\[0\]\.text/);
+    expect(puppetProblems({})).not.toEqual([]);
+    const ok = puppetProblems({
+      set: "restaurant",
+      camera: [{ t: 0 }],
+      actors: [],
+      bubbles: [{ icon: "mute", thought: true, t: 1, dur: 1 }],
+    });
+    expect(ok).toEqual([]);
+  });
+});
 
 describe("film rules", () => {
   it("has a component for every kind and passes the smallest good props", async () => {

@@ -1,0 +1,33 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{title}}</title><style>
+body{background:var(--brand-bg)}
+svg{position:absolute;inset:0;width:100%;height:100%}
+body[data-scene="workspace"] .s-service,body[data-scene="workspace"] .s-industry,
+body[data-scene="service"] .s-workspace,body[data-scene="service"] .s-industry,
+body[data-scene="industry"] .s-workspace,body[data-scene="industry"] .s-service{display:none}
+.bg{fill:var(--brand-bg)}.wall{fill:color-mix(in srgb,var(--brand-bg) 88%,var(--brand-text) 12%)}
+.floor{fill:color-mix(in srgb,var(--brand-bg) 78%,var(--brand-text) 22%)}
+.p{fill:var(--brand-primary)}.pl{fill:color-mix(in srgb,var(--brand-primary) 55%,#fff 45%)}.a{fill:var(--brand-accent)}
+.t{fill:var(--brand-text)}.tl{fill:color-mix(in srgb,var(--brand-text) 35%,var(--brand-bg) 65%)}.w{fill:#fff}
+.leaf{fill:color-mix(in srgb,var(--brand-primary) 60%,#2f7d4f 40%)}
+.title{position:absolute;inset-inline-start:6%;top:8%;font-size:calc(var(--u)*5);max-width:50%}
+</style></head><body data-scene="{{scene}}">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{alt}}">
+<rect class="bg" width="1600" height="900"/><rect class="wall" width="1600" height="640"/><rect class="floor" y="640" width="1600" height="260"/>
+<g class="s-workspace"><rect class="tl" x="300" y="560" width="1000" height="40" rx="6"/><rect class="t" x="360" y="600" width="26" height="260"/><rect class="t" x="1214" y="600" width="26" height="260"/>
+<rect class="t" x="600" y="250" width="440" height="290" rx="14"/><rect class="p" x="620" y="270" width="400" height="240" rx="6"/><rect class="pl" x="650" y="305" width="150" height="14" rx="7"/><rect class="w" x="650" y="345" width="320" height="10" rx="5" opacity=".7"/><rect class="w" x="650" y="375" width="260" height="10" rx="5" opacity=".7"/><rect class="a" x="650" y="425" width="110" height="38" rx="8"/>
+<rect class="t" x="800" y="540" width="20" height="20"/><rect class="t" x="740" y="552" width="140" height="10" rx="5"/>
+<rect class="w" x="1100" y="500" width="70" height="60" rx="8"/><path class="a" d="M1170 515q28 0 28 22t-28 22z"/><rect class="a" x="380" y="520" width="160" height="40" rx="6"/><rect class="p" x="390" y="490" width="140" height="32" rx="6"/>
+<rect class="tl" x="1260" y="470" width="60" height="90" rx="8"/><path class="leaf" d="M1290 470q-50-70-10-130q40 60 10 130zM1290 470q40-60 90-70q-10 60-90 70z"/>
+<rect class="t" x="120" y="180" width="14" height="460"/><path class="a" d="M60 190h134l-24 70h-86z"/></g>
+<g class="s-service"><rect class="tl" x="200" y="600" width="1200" height="60" rx="8"/><rect class="t" x="260" y="660" width="40" height="200"/><rect class="t" x="1300" y="660" width="40" height="200"/>
+<circle class="t" cx="560" cy="330" r="62"/><rect class="p" x="490" y="400" width="140" height="200" rx="40"/><circle class="t" cx="1040" cy="330" r="62"/><rect class="a" x="970" y="400" width="140" height="200" rx="40"/>
+<rect class="w" x="720" y="420" width="160" height="180" rx="10"/><rect class="p" x="740" y="445" width="120" height="14" rx="7"/><rect class="tl" x="740" y="480" width="90" height="10" rx="5"/><rect class="tl" x="740" y="508" width="105" height="10" rx="5"/><rect class="a" x="740" y="545" width="60" height="30" rx="8"/>
+<path class="pl" d="M610 250h110v70h-60l-20 24v-24h-30z"/><path class="pl" d="M880 200h110v70h-30v24l-20-24h-60z" opacity=".8"/></g>
+<g class="s-industry"><rect class="tl" x="0" y="640" width="1600" height="30"/><rect class="t" x="140" y="300" width="360" height="340"/><rect class="p" x="140" y="260" width="360" height="50"/>
+<rect class="w" x="180" y="350" width="80" height="80"/><rect class="w" x="290" y="350" width="80" height="80"/><rect class="w" x="400" y="350" width="60" height="80"/><rect class="a" x="180" y="480" width="110" height="160"/>
+<rect class="p" x="600" y="360" width="520" height="190" rx="14"/><rect class="pl" x="1010" y="390" width="80" height="80" rx="8"/><rect class="w" x="640" y="400" width="140" height="70" rx="8" opacity=".8"/><rect class="t" x="660" y="550" width="460" height="20"/>
+<circle class="t" cx="720" cy="590" r="50"/><circle class="tl" cx="720" cy="590" r="22"/><circle class="t" cx="1000" cy="590" r="50"/><circle class="tl" cx="1000" cy="590" r="22"/>
+<rect class="a" x="1230" y="250" width="40" height="390"/><rect class="a" x="1230" y="250" width="260" height="30"/><rect class="t" x="1470" y="280" width="6" height="150"/><rect class="p" x="1445" y="430" width="56" height="50" rx="6"/></g>
+</svg>
+[[title]]<h2 class="title">{{title}}</h2>[[/title]]
+</body></html>

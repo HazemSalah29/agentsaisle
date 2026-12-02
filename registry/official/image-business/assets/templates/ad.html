@@ -1,0 +1,14 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{headline}}</title><style>
+body{background:var(--brand-bg)}
+.pic{position:absolute;inset-inline-start:0;top:0;inset-inline-end:0;height:58%;object-fit:cover}
+.card{position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;height:42%;padding:calc(var(--u)*5) calc(var(--u)*6);display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:calc(var(--u)*6.4)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.offer{background:var(--brand-accent);color:var(--on-accent);font-family:var(--font-display);font-weight:700;
+  position:absolute;inset-inline-end:calc(var(--u)*5);top:calc(var(--u)*5);padding:calc(var(--u)*1.6) calc(var(--u)*3);font-size:calc(var(--u)*4);border-radius:calc(var(--u)*.8)}
+.sub{font-size:calc(var(--u)*2.8);opacity:.8;margin-top:calc(var(--u)*1.2)}
+</style></head><body>
+<img class="pic" src="{{photoImage}}" alt="{{alt}}">[[offer]]<span class="offer">{{offer}}</span>[[/offer]]
+<div class="card"><div><h1>{{headline}}</h1>[[subline]]<p class="sub">{{subline}}</p>[[/subline]]</div>
+<div class="row">[[cta]]<span class="cta">{{cta}}</span>[[/cta]]<span class="wordmark">{{brandName}}</span></div></div>
+</body></html>

@@ -8,7 +8,7 @@ type Loose = Record<string, any>; // eslint-disable-line @typescript-eslint/no-e
 
 type Runner = {
   ALLOWED: string[];
-  scrubEnv: (env?: Record<string, string>) => Record<string, string>;
+  scrubEnv: (env?: Record<string, string>, pass?: string[]) => Record<string, string>;
   assertAllowed: (cmd: unknown, args: unknown) => void;
   resolveCommand: (cmd: string, home?: string) => string;
   run: (
@@ -60,6 +60,17 @@ describe("video-core runner", () => {
     expect(seen?.opts.shell).toBe(false);
     expect(seen?.opts.timeout).toBe(5000);
     expect(seen?.args).toEqual(["-v", "error", "a b; rm -rf /.wav"]);
+  });
+
+  it("lets exactly one named key through, and refuses to pass any other", async () => {
+    const { scrubEnv } = await load();
+    const env = { PATH: "/bin", GEMINI_API_KEY: "g", OPENAI_API_KEY: "o" };
+    expect(Object.keys(scrubEnv(env, ["GEMINI_API_KEY"])).sort()).toEqual([
+      "GEMINI_API_KEY",
+      "PATH",
+    ]);
+    expect(Object.keys(scrubEnv(env))).toEqual(["PATH"]);
+    expect(() => scrubEnv(env, ["OPENAI_API_KEY"])).toThrow(/may not be passed/);
   });
 
   it("removes credential-looking variables, so a canary key never reaches a child or its output", async () => {

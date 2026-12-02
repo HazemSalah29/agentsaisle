@@ -5,6 +5,7 @@ You make a short video with **one skill per kind**: type its command and say wha
 - **Explainer**: an idea, algorithm or API, shown working with code, diagrams and real simulations. `/video-explainer how a rate limiter saves your API`
 - **Kinetic**: bold words that hit as they are spoken, with full-colour slabs and hard cuts. `/video-kinetic a 15 second hype short: done beats perfect`
 - **Showcase**: your own app, recorded from a script, with the camera following the action. `/video-showcase my app at http://localhost:3000`
+- **Reanimate**: a clip or gif you like, rebuilt with your own content and checked against the original frame by frame. `/video-reanimate make my intro move like ~/Downloads/intro.mp4`
 
 Nothing is uploaded, ever: the last step prepares a pack you post by hand.
 

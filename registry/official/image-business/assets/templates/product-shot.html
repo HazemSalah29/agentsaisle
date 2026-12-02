@@ -1,0 +1,18 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{productName}}</title><style>
+body{background:var(--brand-bg)}
+.floor{position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;height:34%;background:color-mix(in srgb,var(--brand-bg) 90%,var(--brand-text) 10%)}
+.stage{position:absolute;inset-inline-start:0;inset-inline-end:0;top:0;bottom:31%;display:flex;align-items:flex-end;justify-content:center}
+.product{max-width:62%;max-height:78%;object-fit:contain;position:relative;z-index:2;
+  filter:drop-shadow(0 calc(var(--u)*2.4) calc(var(--u)*2.6) rgba(0,0,0,.22))}
+.contact{position:absolute;left:50%;top:66.5%;width:46%;height:calc(var(--u)*3);transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(0,0,0,.28),rgba(0,0,0,0));filter:blur(calc(var(--u)*.8));z-index:1}
+.top{position:absolute;inset-inline-start:calc(var(--u)*6);inset-inline-end:calc(var(--u)*6);top:calc(var(--u)*5);display:flex;justify-content:space-between;align-items:center;z-index:3}
+.caption{position:absolute;inset-inline-start:calc(var(--u)*6);inset-inline-end:calc(var(--u)*6);bottom:calc(var(--u)*5);z-index:3}
+.caption h1{font-size:calc(var(--u)*5.2)}
+.caption p{font-size:calc(var(--u)*2.6);margin-top:calc(var(--u)*1);opacity:.78}
+</style></head><body>
+<div class="floor"></div>
+<div class="top">[[eyebrow]]<span class="eyebrow">{{eyebrow}}</span>[[/eyebrow]]<span></span>[[brandLogo]]<img class="logo" src="{{brandLogo}}" alt="">[[/brandLogo]]</div>
+<div class="stage"><div class="contact"></div><img class="product" src="{{productImage}}" alt="{{alt}}"></div>
+<div class="caption"><h1>{{productName}}</h1>[[tagline]]<p>{{tagline}}</p>[[/tagline]]</div>
+</body></html>

@@ -1,0 +1,17 @@
+/* Shared by every template. Sizes use --u (1% of the shorter side) so one layout fits any output shape. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100vw;height:100vh;overflow:hidden}
+body{--u:1vmin;font-family:var(--font-body);color:var(--brand-text);background:var(--brand-bg);
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;position:relative}
+h1,h2{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+p{line-height:1.35;text-wrap:pretty}
+img{display:block}
+/* Arabic joins letters: no letter-spacing, no case change; taller lines for the script. */
+:lang(ar) *{letter-spacing:0!important;text-transform:none!important}
+:lang(ar) h1,:lang(ar) h2{line-height:1.3}
+:lang(ar) p{line-height:1.6}
+.eyebrow{font-family:var(--font-body);font-weight:600;font-size:calc(var(--u)*2.2);letter-spacing:.14em;text-transform:uppercase}
+.logo{height:calc(var(--u)*5);width:auto;max-width:calc(var(--u)*24);object-fit:contain}
+.wordmark{font-family:var(--font-display);font-weight:700;font-size:calc(var(--u)*3);letter-spacing:-.01em}
+.cta{display:inline-block;background:var(--brand-primary);color:var(--on-primary);font-weight:600;
+  padding:calc(var(--u)*1.8) calc(var(--u)*3.6);font-size:calc(var(--u)*2.6);border-radius:calc(var(--u)*.8)}

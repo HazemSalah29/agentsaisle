@@ -73,30 +73,36 @@ export function failureLine(text) {
 }
 
 /** Run one of our python provider scripts. The text goes in through a temporary file, never an argument. */
-function pythonProvider(id, file, langs, defaultVoice, license) {
+function pythonProvider(id, file, langs, defaultVoice, license, extra = {}) {
   return {
     id,
+    network: extra.network === true,
     langs,
     defaultVoice,
     license,
-    synthesize({ text, voice, speed, seed, out, run = defaultRun, tmp = os.tmpdir() }) {
+    synthesize({ text, voice, speed, seed, lang, out, run = defaultRun, tmp = os.tmpdir() }) {
       const dir = mkdtempSync(path.join(tmp, "video-voice-"));
       try {
         const textFile = path.join(dir, "text.txt");
         writeFileSync(textFile, text);
-        const r = run("python", [
-          path.join(skillDir(), "providers", file),
-          "--text-file",
-          textFile,
-          "--out",
-          out,
-          "--voice",
-          voice,
-          "--speed",
-          String(speed),
-          "--seed",
-          String(seed),
-        ]);
+        const r = run(
+          "python",
+          [
+            path.join(skillDir(), "providers", file),
+            "--text-file",
+            textFile,
+            "--out",
+            out,
+            "--voice",
+            voice,
+            "--speed",
+            String(speed),
+            "--seed",
+            String(seed),
+            ...(extra.langArg ? ["--lang", String(lang ?? "")] : []),
+          ],
+          extra.passEnv ? { passEnv: extra.passEnv } : undefined,
+        );
         if (r.status !== 0) throw new Error(`${id} failed: ${failureLine(r.stderr || r.stdout)}`);
         const last = r.stdout.trim().split("\n").at(-1) ?? "";
         let info = {};
@@ -114,6 +120,14 @@ function pythonProvider(id, file, langs, defaultVoice, license) {
 }
 
 export const PROVIDERS = {
+  gemini: pythonProvider(
+    "gemini",
+    "tts_gemini.py",
+    ["ar", "en"],
+    "Charon",
+    "Google Gemini API terms (text is sent to Google; free tier for personal use, check the terms for commercial use)",
+    { network: true, langArg: true, passEnv: ["GEMINI_API_KEY"] },
+  ),
   test: testProvider,
   kokoro: pythonProvider("kokoro", "tts_kokoro.py", ["en"], "af_heart", "Apache-2.0 (Kokoro-82M)"),
   "3arab": pythonProvider(

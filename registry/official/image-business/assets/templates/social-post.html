@@ -1,0 +1,16 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{headline}}</title><style>
+body{background:var(--brand-primary);color:var(--on-primary)}
+.wrap{position:absolute;inset:calc(var(--u)*7);display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:calc(var(--u)*9.5);max-width:92%}
+.sub{font-size:calc(var(--u)*3.2);margin-top:calc(var(--u)*3);max-width:80%;opacity:.9}
+.foot{display:flex;justify-content:space-between;align-items:center}
+.cta{background:var(--on-primary);color:var(--brand-primary)}
+.rule{width:calc(var(--u)*9);height:calc(var(--u)*.8);background:var(--brand-accent);margin-bottom:calc(var(--u)*3)}
+[[photoImage]].pic{position:absolute;inset-inline-start:calc(var(--u)*7);bottom:20%;width:46%;height:31%;object-fit:contain;background:#fff;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1)}[[/photoImage]]
+[[center]].wrap>div:first-child{margin-block:auto}h1{font-size:calc(var(--u)*13)}.sub{font-size:calc(var(--u)*3.8)}
+.hash{position:absolute;inset-inline-end:calc(var(--u)*-3);bottom:12%;font-family:var(--font-display);font-weight:800;font-size:calc(var(--u)*92);line-height:1;color:var(--brand-accent);opacity:.16}[[/center]]
+</style></head><body>
+[[center]]<div class="hash">#</div>[[/center]]<div class="wrap"><div><div class="rule"></div><span class="eyebrow">{{eyebrow}}</span><h1 style="margin-top:calc(var(--u)*2.5)">{{headline}}</h1>[[subline]]<p class="sub">{{subline}}</p>[[/subline]]</div>
+<div class="foot">[[cta]]<span class="cta">{{cta}}</span>[[/cta]]<span class="wordmark">{{brandName}}</span></div></div>
+[[photoImage]]<img class="pic" src="{{photoImage}}" alt="{{alt}}">[[/photoImage]]
+</body></html>

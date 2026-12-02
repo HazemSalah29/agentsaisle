@@ -554,6 +554,8 @@ export function resolveScene(scene, ctx, assets) {
         // The recording is this long; if the voice makes the scene longer, its last frame holds.
         mediaSeconds: scene.seconds ?? null,
       };
+    case "puppet":
+      return { ...p };
     default:
       throw new Error(`Scene kind "${scene.kind}" is not built.`);
   }

@@ -1,0 +1,22 @@
+version: 0.1.0
+category: [design, media]
+clients: [claude-code, codex, cursor]
+runs_scripts: true
+niche: image
+kind: quality
+tier: specialty
+permissions:
+  tools: [Read, Grep, Glob, Edit, Write, Bash]
+  writes_files: true
+  runs_scripts: true
+  network: false
+  needs_api_keys: []
+demo:
+  screenshots:
+    - 01-product-shot.jpg
+    - 02-headshot.jpg
+    - 03-social-post.jpg
+    - 04-ad.jpg
+    - 05-banner.jpg
+    - 06-hero.jpg
+    - 07-brand-scene.jpg

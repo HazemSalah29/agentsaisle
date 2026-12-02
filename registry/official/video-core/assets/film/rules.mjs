@@ -25,6 +25,8 @@ export const KINDS = [
   "kinetic",
   // showcase
   "screen",
+  // character animation
+  "puppet",
 ];
 
 export const TRANSITIONS = ["cut", "fade", "slide", "whip", "zoom-through", "slash", "shatter"];
@@ -228,6 +230,9 @@ export function kindProblems(kind, props = {}, narrationCount = 0) {
       break;
     case "screen":
       out.push(...screenProblems(p));
+      break;
+    case "puppet":
+      out.push(...puppetProblems(p));
       break;
     default:
       out.push(`kind "${kind}" is not built (have: ${KINDS.join(", ")})`);
@@ -475,6 +480,45 @@ export function screenProblems(props) {
       props.callouts.forEach((c, i) => {
         if (!isText(c?.text, 32) || !time(c?.at))
           out.push(`callouts[${i}]: {text up to 32 characters, at seconds}`);
+      });
+  }
+  return out;
+}
+
+export const PUPPET = {
+  sets: ["street", "cafe", "restaurant", "kitchen"],
+  actors: 8,
+  items: 8,
+  bubbles: 12,
+  bubbleText: 90,
+};
+
+/** Problems with a puppet scene's props. */
+export function puppetProblems(props) {
+  const p = props ?? {};
+  const out = [];
+  if (!PUPPET.sets.includes(p.set)) out.push(`set: one of ${PUPPET.sets.join(", ")}`);
+  if (!Array.isArray(p.camera) || p.camera.length < 1 || !p.camera.every((k) => num(k?.t)))
+    out.push("camera: a list of keyframes, each with a time t in seconds");
+  if (!Array.isArray(p.actors) || p.actors.length > PUPPET.actors)
+    out.push(`actors: a list of up to ${PUPPET.actors}`);
+  else
+    p.actors.forEach((a, i) => {
+      if (!ID.test(a?.id ?? "")) out.push(`actors[${i}].id: lowercase letters, digits and hyphens`);
+      if (!a?.look || typeof a.look !== "object")
+        out.push(`actors[${i}].look: the character's colours`);
+      if (!num(a?.x)) out.push(`actors[${i}].x: a number`);
+    });
+  if (p.items !== undefined && (!Array.isArray(p.items) || p.items.length > PUPPET.items))
+    out.push(`items: a list of up to ${PUPPET.items}`);
+  if (p.bubbles !== undefined) {
+    if (!Array.isArray(p.bubbles) || p.bubbles.length > PUPPET.bubbles)
+      out.push(`bubbles: a list of up to ${PUPPET.bubbles}`);
+    else
+      p.bubbles.forEach((b, i) => {
+        if (!b?.icon && !isText(b?.text, PUPPET.bubbleText))
+          out.push(`bubbles[${i}].text: up to ${PUPPET.bubbleText} characters`);
+        if (!num(b?.t) || !num(b?.dur)) out.push(`bubbles[${i}]: t and dur in seconds`);
       });
   }
   return out;
