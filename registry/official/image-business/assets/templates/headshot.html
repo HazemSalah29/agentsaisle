@@ -1,0 +1,13 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{personName}}</title><style>
+body{background:var(--brand-primary)}
+.photo{position:absolute;inset:0 0 18% 0;overflow:hidden;background:color-mix(in srgb,var(--brand-primary) 80%,#fff 20%)}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:{{focus}};filter:contrast(1.04) saturate(1.03)}
+.photo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 calc(var(--u)*14) rgba(0,0,0,.18)}
+.plate{position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;height:18%;display:flex;align-items:center;justify-content:space-between;
+  padding:0 calc(var(--u)*5);background:var(--brand-bg);color:var(--brand-text)}
+.plate h1{font-size:calc(var(--u)*4.6)}
+.plate p{font-size:calc(var(--u)*2.4);opacity:.75;margin-top:calc(var(--u)*.5)}
+</style></head><body>
+<div class="photo"><img src="{{photoImage}}" alt="{{alt}}"></div>
+<div class="plate"><div><h1>{{personName}}</h1><p>{{role}}</p></div>[[brandLogo]]<img class="logo" src="{{brandLogo}}" alt="">[[/brandLogo]]</div>
+</body></html>

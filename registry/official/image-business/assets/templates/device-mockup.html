@@ -1,0 +1,41 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{headline}}</title><style>
+body{background:var(--brand-primary);color:var(--on-primary);--glow:var(--brand-accent)}
+.glow{position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 72%,color-mix(in srgb,var(--glow) 100%,transparent),transparent 72%)}
+.copy{position:absolute;inset-inline:calc(var(--u)*7);top:calc(var(--u)*7);z-index:5}
+.copy .rule{width:calc(var(--u)*9);height:calc(var(--u)*.8);background:var(--brand-accent);margin-bottom:calc(var(--u)*2.6)}
+.copy h1{font-size:calc(var(--u)*8.6);margin-top:calc(var(--u)*2)}
+.copy .sub{font-size:calc(var(--u)*3.2);margin-top:calc(var(--u)*2);opacity:.85;max-width:88%}
+.copy .cta{display:inline-block;margin-top:calc(var(--u)*3.4);background:var(--on-primary);color:var(--brand-primary)}
+.stage{position:absolute;inset:0;z-index:2}
+/* phone */
+.phone{position:absolute;width:calc(var(--u)*44);aspect-ratio:390/844;border-radius:calc(var(--u)*6.4);background:#05070a;padding:calc(var(--u)*1.1);
+  box-shadow:0 0 0 calc(var(--u)*.25) #2a2f36,0 calc(var(--u)*4) calc(var(--u)*8) rgba(0,0,0,.55),inset 0 0 0 calc(var(--u)*.3) #14181d}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*5.4);overflow:hidden;background:#fff}
+.phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone .scr::after{content:"";position:absolute;top:calc(var(--u)*1.3);left:50%;width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);transform:translateX(-50%);background:#05070a;border-radius:50%;box-shadow:0 0 0 calc(var(--u)*.15) rgba(255,255,255,.12)}
+/* laptop */
+.laptop{position:absolute;width:calc(var(--u)*94)}
+.laptop .lid{background:#05070a;border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0;padding:calc(var(--u)*1) calc(var(--u)*1) 0;box-shadow:0 0 0 calc(var(--u)*.25) #2a2f36,0 calc(var(--u)*4) calc(var(--u)*8) rgba(0,0,0,.5)}
+.laptop .lid img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:calc(var(--u)*.6) calc(var(--u)*.6) 0 0}
+.laptop .base{height:calc(var(--u)*1.8);margin:0 calc(var(--u)*-3);background:linear-gradient(#c9ced4,#8a9099);border-radius:0 0 calc(var(--u)*2.4) calc(var(--u)*2.4)}
+/* layouts */
+body[data-layout="phone"] .p1{left:50%;top:var(--top,42%);transform:translateX(-50%);width:calc(var(--u)*58)}
+body[data-layout="phones"] .p1{left:50%;top:var(--top,42%);width:calc(var(--u)*48);transform:translateX(-50%);z-index:3}
+body[data-layout="phones"] .p2{left:calc(var(--u)*-8);top:calc(var(--top,42%) + 9%);width:calc(var(--u)*42);transform:rotate(-8deg);z-index:2}
+body[data-layout="phones"] .p3{right:calc(var(--u)*-8);top:calc(var(--top,42%) + 9%);width:calc(var(--u)*42);transform:rotate(8deg);z-index:2}
+body[data-layout="laptop"] .lp{left:50%;top:var(--top,44%);transform:translateX(-50%) }
+body[data-layout="laptop"] .p1{right:calc(var(--u)*5);top:calc(var(--top,44%) + 14%);width:calc(var(--u)*36);z-index:4}
+html[dir=rtl] body[data-layout="laptop"] .p1{right:auto;left:calc(var(--u)*5)}
+body:not([data-layout="phones"]) .p2,body:not([data-layout="phones"]) .p3{display:none}
+body:not([data-layout="laptop"]) .lp{display:none}
+[[top]]body{--top:{{top}}}[[/top]]
+</style></head><body data-layout="{{layout}}">
+<div class="glow"></div>
+<div class="stage">
+[[laptopImage]]<div class="laptop lp"><div class="lid"><img src="{{laptopImage}}" alt=""></div><div class="base"></div></div>[[/laptopImage]]
+[[phone2Image]]<div class="phone p2"><div class="scr"><img src="{{phone2Image}}" alt=""></div></div>[[/phone2Image]]
+[[phone3Image]]<div class="phone p3"><div class="scr"><img src="{{phone3Image}}" alt=""></div></div>[[/phone3Image]]
+[[phoneImage]]<div class="phone p1"><div class="scr"><img src="{{phoneImage}}" alt="{{alt}}"></div></div>[[/phoneImage]]
+</div>
+<div class="copy"><div class="rule"></div>[[eyebrow]]<span class="eyebrow">{{eyebrow}}</span>[[/eyebrow]]<h1>{{headline}}</h1>[[subline]]<p class="sub">{{subline}}</p>[[/subline]][[cta]]<span class="cta">{{cta}}</span>[[/cta]]</div>
+</body></html>

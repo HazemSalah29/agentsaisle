@@ -1,0 +1,14 @@
+<!doctype html><html lang="{{lang}}" dir="{{dir}}"><head><meta charset="utf-8"><title>{{headline}}</title><style>
+body{background:var(--brand-bg)}
+.copy{position:absolute;inset-inline-start:5%;top:0;bottom:0;width:48%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*3)}
+h1{font-size:calc(var(--u)*11)}
+.sub{font-size:calc(var(--u)*4.4);opacity:.8}
+.cta{align-self:flex-start;font-size:calc(var(--u)*3.8)}
+.pic{position:absolute;inset-inline-end:0;top:0;height:100%;width:42%;object-fit:cover;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
+.mark{position:absolute;inset-inline-start:5%;top:calc(var(--u)*6)}
+html[dir=rtl] .pic{clip-path:polygon(0 0,88% 0,100% 100%,0 100%)}
+</style></head><body>
+<div class="mark"><span class="wordmark" style="font-size:calc(var(--u)*4)">{{brandName}}</span></div>
+<div class="copy"><h1>{{headline}}</h1>[[subline]]<p class="sub">{{subline}}</p>[[/subline]][[cta]]<span class="cta">{{cta}}</span>[[/cta]]</div>
+<img class="pic" src="{{photoImage}}" alt="{{alt}}">
+</body></html>
