@@ -186,9 +186,9 @@ export async function createPhotoScene(opts: {
     return a;
   };
   // Flash events: sparse before the hammer lands, then one every 0.42 s (about 2.4 per second, under the 3 per second limit).
-  const LOOP = 8400;
+  const LOOP = 11200;
   const EVENTS_CALM = [900, 3600];
-  const EVENTS_STORM = Array.from({ length: 20 }, (_, i) => 200 + i * 420);
+  const EVENTS_STORM = Array.from({ length: 20 }, (_, i) => 200 + i * 560);
 
   function frame() {
     raf = 0;
@@ -322,7 +322,7 @@ export async function createPhotoScene(opts: {
       ctx.globalCompositeOperation = "screen";
       if (!reduced) {
         // sky flashes and sky bolts (new ones on every flash)
-        glow(560, 300, 520, "rgba(170,210,255,1)", 0.6 * flash);
+        glow(560, 300, 520, "rgba(170,210,255,1)", 0.42 * flash);
         const id = Math.max(0, Math.floor((tl - 200) / 420));
         const r = rng(3000 + id * 131);
         if (flash > 0.25) {
@@ -342,11 +342,11 @@ export async function createPhotoScene(opts: {
         }
         // lightning from the eyes: several forking bolts per eye, redrawn about 16 times a second
         const er = rng(7000 + Math.floor(s * 16) * 53);
-        const n = Math.round(1 + stormK * 6);
+        const n = Math.round(1 + stormK * 3);
         for (const [x, y] of THOR_EYES) {
           for (let i = 0; i < n; i++) {
             const ang = -Math.PI / 2 + (er() - 0.5) * Math.PI * 1.9;
-            const len = 120 + er() * (140 + stormK * 260);
+            const len = 110 + er() * (110 + stormK * 170);
             bolt(
               er,
               x,
@@ -406,7 +406,7 @@ export async function createPhotoScene(opts: {
     if (flash > 0.02 && bO > 0.3) {
       ctx.fillStyle = "#9fc4ff";
       ctx.globalCompositeOperation = "screen";
-      ctx.globalAlpha = 0.12 * flash;
+      ctx.globalAlpha = 0.07 * flash;
       ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
