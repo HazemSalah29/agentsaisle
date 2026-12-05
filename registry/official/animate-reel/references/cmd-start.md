@@ -35,9 +35,11 @@ Ask in small groups with AskUserQuestion: 2 to 4 numbered choices per question, 
 6. **Hashtags:** suggest a fixed set of 5 to 8 for the niche. The user can edit it.
 7. **Content kinds:** the kinds of reels you make. Suggest 3 to 5 for the niche, for example "lessons", "made-up stories", "tips", "myths". Each kind becomes a group on the boards. If the user wants made-up stories, save that kind as `parable` (call it "made-up stories" when you talk to the user). Save every other kind as a short lowercase word.
 
+8. **Music:** only when the niche is not `islamic`: "Should reels be allowed to have music made in code, or sound effects and calm beds only?" Save `music: allowed` or `music: none`. On `islamic` pages do not ask and do not mention music: save `music: none`.
+
 Then:
 
-- Write the answers into the frontmatter of `00 - notes/context/declared/brand.md` (`page_name`, `handle`, `niche`, `voice`, `colours`, `comment_word`, `hashtags`, `content_kinds` as a list). Leave `voice_id` empty. Replace the body with two or three plain lines about the page.
+- Write the answers into the frontmatter of `00 - notes/context/declared/brand.md` (`page_name`, `handle`, `niche`, `voice`, `colours`, `comment_word`, `hashtags`, `content_kinds` as a list, `music`). Leave `voice_id` empty. Replace the body with two or three plain lines about the page.
 - If the user said something about what they like or dislike, add it under `## Likes` or `## Dislikes` in `00 - notes/context/observed/taste.md`.
 - One line in `log.md`: `YYYY-MM-DD | Brand set up | brand.md`.
 - Read the brand back in five short lines and ask "Looks right?" with buttons.

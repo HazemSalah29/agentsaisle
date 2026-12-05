@@ -31,6 +31,11 @@ Turns a demo script into a polished screen demo. The recording, cursor path, cam
 7. `node <video-core>/scripts/check.mjs <project>`, then `render.mjs --draft`; look at one frame per scene before the final render.
 8. Write the hook and the close as `references/workflow.md` says, then voice (`video-voice`), the final render and `video-qa`. Offer the publish pack (`video-publish`). Never upload.
 
+## Sound
+
+<!-- include: _shared/sound-choice.md -->
+- Set the answer in `video.json` `style`: `music` is `"score"` for music in code (with `mood`), `"pulse"` for the old bed, `"none"` for no music; `sfx: false` turns the effects off. The table is in `video-music` `references/choice.md`.
+
 ## Budget
 
 <!-- include: _shared/read-budget.md -->

@@ -1,4 +1,4 @@
-version: 0.2.0
+version: 0.3.0
 category: [video]
 clients: [claude-code]
 niche: animate
@@ -32,6 +32,7 @@ setup:
     text: "Open the studio folder as a vault in Obsidian to read your idea boards and notes. The reels work without it."
 internal: true
 depends_on:
+  - video-music
   - animate-reel-topic
   - animate-reel-story
   - animate-reel-style

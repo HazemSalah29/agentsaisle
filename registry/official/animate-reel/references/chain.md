@@ -55,6 +55,7 @@ One `AskUserQuestion` call, skipping anything the user already said. Each questi
 - **Mood**: soft or intense. It sets the sound weight. It never narrows the looks pitched in animate-reel-style: pitch clear, different options, light and dark, and the user picks.
 - **Look**: a named style, or "pitch me" (animate-reel-style pitches).
 - **Length**: about 30 s, 45 s or 75 s. A length is a guide, never a cap: the script decides.
+- **Sound** (skip it, and never mention music, when `brand.md` has `niche: islamic` or `music: none`): 1 sound packs (effects over a calm bed, the default), 2 music in code, 3 both, 5 silent. Rules in `video-music` `references/choice.md`. Ask once, write the answer under `## Sound` in `script.md`, and write `music: allowed` or `music: none` into `brand.md` when the line is empty.
 - **Voiceover**: yes or no. Voice is not a default; it is a choice per reel. If yes, animate-reel-storyboard makes the take first and times the beats to it.
 
 ## Fixed for every reel
@@ -71,7 +72,7 @@ These are about making the reel correctly, not how it looks. Every step follows 
 8. **Copy tells a story** to one person, in full warm sentences, in the voice set in `00 - notes/context/declared/brand.md` (until `00 - notes/context/observed/taste.md` has lessons, a plain warm neutral voice). Nothing basic or overused: the viewer should never think "this again". The preferred way is to narrate what happened with the reference under it; reading the translation is fine when it fits. No em dashes, no jargon, no AI tells, no guilt hooks. On Islamic pages, scholars and tafsir may be named when read. On other pages, experts and authors may be named when read. Every reel ends with a comment ask (rule in rules.md, Copy).
 9. Islamic pages: **Never draw a prophet,** in any form. Show a prophet through light, objects, places or the text. It cannot be taken back once public. A companion (sahabi) may be drawn as a faceless figure.
 10. Islamic pages: **No six-pointed star, and no logo, stamp, seal or emblem.** Viewers read them as Israeli symbols. Loose 5-point stars and open 8-, 10- or 12-point Islamic geometry are fine.
-11. **1080x1920, 30 fps, sound effects over a calm bed.** No music, never a constant hum, and a loudness ceiling the user set (rules.md, Sound). Detail in [references/sound.md](references/sound.md).
+11. **1080x1920, 30 fps, sound effects over a calm bed.** Music only when `brand.md` says `music: allowed` and the user chose it (an original score from `video-music`; otherwise no music: always none on Islamic pages), never a constant hum, and a loudness ceiling the user set (rules.md, Sound). Detail in [references/sound.md](references/sound.md).
 
 ## Brand constants
 

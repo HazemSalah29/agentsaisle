@@ -140,7 +140,11 @@ if ECHO:
 
 t = np.arange(N) / SR
 bp = os.path.join(folder, 'bed.txt')
-specs = [l.split() for l in open(bp).read().splitlines() if l.strip()] if os.path.exists(bp) else [['air']]
+# Music in code (the video-music skill): <reel-folder>/score.wav, written by compose.mjs, is laid under the effects as the
+# music. With a score and no bed.txt there is no calm bed. Only pages whose brand.md allows music ever get a score.wav.
+score_path = os.path.join(folder, 'score.wav')
+has_score = os.path.exists(score_path)
+specs = [l.split() for l in open(bp).read().splitlines() if l.strip()] if os.path.exists(bp) else ([['none']] if has_score else [['air']])
 specs = sorted([(sp[0], float(sp[1]) if len(sp) > 1 else 1.0, float(sp[2]) if len(sp) > 2 else 0.0) for sp in specs], key=lambda sp: sp[2])
 def one_bed(name):
     if name == 'air':
@@ -187,7 +191,24 @@ def lufs(x):  # integrated loudness, measured by ffmpeg
 # plus a limiter, and its soft sounds came out loud and sharp. So every reel now gets the 20 dB the
 # prophet-names reel got, and each sound plays as loud as it did there. The whole mix is only turned
 # down if a peak would pass -1 dB. The loudness is measured and printed.
+# The score sits at SCORE_LUFS on its own (felt under the effects, never above the -18 LUFS loudest-moment rule), dips
+# 5 dB under each effect and, below, 10 dB more under the voice. <reel-folder>/score.txt may hold one gain number (halve = -6 dB).
+SCORE_LUFS = -32
+score = np.zeros(L)
+if has_score:
+    x = load(os.path.abspath(score_path))[:L]
+    gp = os.path.join(folder, 'score.txt')
+    sg = float(open(gp).read().split()[0]) if os.path.exists(gp) else 1.0
+    score[:x.size] = x
+    score = score * 10 ** ((SCORE_LUFS - lufs(np.stack([score, score]))) / 20) * sg
+    B = int(SR * .02); nb = L // B + 1
+    e = np.abs(fx).max(0); e = np.pad(e, (0, nb * B - e.size)).reshape(nb, B).max(1)
+    env = np.zeros(nb); a, r = 1 - np.exp(-.02 / .03), 1 - np.exp(-.02 / .6)
+    for i in range(nb): p = env[i - 1] if i else 0; env[i] = p + (a if e[i] > p else r) * (e[i] - p)
+    score0 = score.copy()  # as heard on its own, for the check below
+    score = score * np.interp(np.arange(L), np.arange(nb) * B, 1 - .45 * np.clip(env / (env.max() * .25 + 1e-9), 0, 1))
 mix = (fx + bed) * 10 ** (BOOST_DB / 20)
+mix[:, :L] += score
 # Voice (references/sound.md, Voiceover): <reel-folder>/voice.wav plays from 0 s, centred, after the boost.
 # It is set so its own loudest moment is VOICE_M LUFS momentary, with room under the -18 ceiling for a sound on top.
 # The bed is set in bed.txt to stay below -36 LUFS on its own: felt more than heard. The bed check after the mix prints its level.
@@ -202,13 +223,15 @@ if os.path.exists(vp):
     vm = max(float(s.split('M:')[1].split()[0]) for s in m.splitlines() if ' M:' in s and 'nan' not in s.split('M:')[1].split()[0])
     mix[:, :v.size] += v * .5 * 10 ** ((VOICE_M - vm) / 20)
     print('voice.wav', round(v.size / SR, 2), 's, loudest moment set to', VOICE_M, 'LUFS')
-    if name != 'none':
+    if name != 'none' or has_score:
         B = int(SR * .02); nb = v.size // B + 1
         e = np.pad(np.abs(v), (0, nb * B - v.size)).reshape(nb, B).max(1)
         env = np.zeros(nb); a, r = 1 - np.exp(-.02 / .15), 1 - np.exp(-.02 / .8)
         for i in range(nb): p = env[i - 1] if i else 0; env[i] = p + (a if e[i] > p else r) * (e[i] - p)
         vduck = 1 - .68 * np.clip(env / (env.max() * .25 + 1e-9), 0, 1)
-        mix[:, :v.size] -= bed[:v.size] * (1 - np.interp(np.arange(v.size), np.arange(nb) * B, vduck)) * 10 ** (BOOST_DB / 20)
+        dip = 1 - np.interp(np.arange(v.size), np.arange(nb) * B, vduck)
+        mix[:, :v.size] -= bed[:v.size] * dip * 10 ** (BOOST_DB / 20)
+        mix[:, :v.size] -= score[:v.size] * dip
 pk = np.abs(mix).max()
 if pk > .89: mix = mix * (.89 / pk)
 wav(dst, mix)
@@ -220,6 +243,8 @@ if name != 'none':
     bl = lufs(np.stack([bed0, bed0]) * 10 ** (BOOST_DB / 20))
     print('bed alone', round(bl, 1), 'LUFS (max', BED_MAX, ')')
     if bl > BED_MAX: print(f'  BED TOO LOUD: {bl:.1f} LUFS; lower the gains in bed.txt (halving one is -6 dB)')
+if has_score:
+    print('score alone', round(lufs(np.stack([score0, score0])), 1), 'LUFS (set to', SCORE_LUFS, ')')
 # Loudest moment: nothing above -18 LUFS momentary. Only warns; the fix is a lower `v` on the named event, in the page and sfx.json.
 MAX_M = -18
 mt = os.path.join(dest, 'momentary.txt')

@@ -20,7 +20,7 @@ A maker scores their own work about 2 points higher than an outside reader does 
 - **It sees only the pack.** No chat, no rationale, no code, no earlier score. Name the one folder it may open.
 - **It cannot hear.** Give it the words with their times, from `voice-times.js`. Give it the loudness report too, when there is one.
 - **Tell it what is locked,** or it spends its three problems on things nobody can change. Locked:
-  - the fixed rules: no prophet drawn, faceless companions, female figures fully covered, no music;
+  - the fixed rules: no prophet drawn, faceless companions, female figures fully covered, no music unless brand.md says `music: allowed` and the user chose it;
   - the look the user picked;
   - the copy the user approved;
   - the source text.

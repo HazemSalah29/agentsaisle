@@ -99,7 +99,7 @@ Islamic pages (`niche: islamic` in `00 - notes/context/declared/brand.md`) tick 
 
 ## Sound (animate-reel-storyboard plans it, animate-reel-build mixes it)
 
-- [ ] Inside the user's sound line: hits, booms, risers, pings, beats, loops, nature beds and foley are fine; no haram music. Ask only if a sound may carry a melody. No voice unless asked.
+- [ ] Inside the user's sound line: hits, booms, risers, pings, beats, loops, nature beds and foley are fine; no haram music. Ask only if a sound may carry a melody. Islamic pages and `music: none` in brand.md: no music at all. Music in code (`score.wav` from `video-music`) only when brand.md says `music: allowed` and the user chose it. No voice unless asked.
 - [ ] Every sound starts on the exact frame its event appears.
 - [ ] Sparse: only the big moments get a sound, about one every 3 to 5 s (a 50 s reel has roughly 10 to 15), because a busy mix is hard to listen to (a viewer said so about the Roots reel, which had 46). Small moves stay silent.
 - [ ] One sound at a time, with quiet gaps between; no stacked pairs (a pop plus a ding on the same moment is one too many).

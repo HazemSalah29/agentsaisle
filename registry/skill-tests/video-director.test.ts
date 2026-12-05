@@ -30,7 +30,14 @@ describe("the video skills", () => {
   it("each format depends on the support skills it names and nothing else", () => {
     const deps = (name: string) =>
       [...meta(name).matchAll(/^ {2}- (video-[a-z]+)$/gm)].map((m) => m[1]!).sort();
-    const common = ["video-brand", "video-core", "video-publish", "video-qa", "video-voice"];
+    const common = [
+      "video-brand",
+      "video-core",
+      "video-music",
+      "video-publish",
+      "video-qa",
+      "video-voice",
+    ];
     expect(deps("video-explainer")).toEqual([...common, "video-explain", "video-write"].sort());
     expect(deps("video-kinetic")).toEqual(common);
     expect(deps("video-showcase")).toEqual([...common, "video-write"].sort());

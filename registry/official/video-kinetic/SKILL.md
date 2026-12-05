@@ -30,6 +30,11 @@ Turns a short script into a punchy motion-graphics video: every word pops in at 
 6. Run `node <skill>/scripts/sync.mjs projects/<slug>` (`--allow-estimated` without whisper.cpp) and `<video-qa>/scripts/qa.mjs`, open `qa/contact-sheet.png` and judge it with the checklist in `references/craft.md` (and the score card in `<video-core>/references/craft.md`). Fix by editing `script.md` attributes or `video.json` and re-planning (a new folder) or editing in place; at most 2 revisions, then show the user.
 7. Render the final (no `--draft`), run QA again, show the MP4 path and contact sheet, offer the publish pack (`video-publish`). Never upload.
 
+## Sound
+
+- Sound: ask once per project (put it in the same short round as the other questions), save the answer, and never ask again. The options are 1 sound packs or the built-in effects, 2 music in code (an original score, ask the mood), 3 both, 4 the user's own licensed track (video formats), 5 silent. If nobody answers, take the default and say which. Rules and defaults: `video-music` `references/choice.md`. On a page whose `brand.md` says `niche: islamic` or `music: none`, never offer or suggest music: use option 1.
+- Set the answer in `video.json` `style`: `music` is `"score"` for music in code (with `mood`), `"pulse"` for the old bed, `"none"` for no music; `sfx: false` turns the effects off. The table is in `video-music` `references/choice.md`.
+
 ## Budget
 
 - Search first (grep, glob, symbol search). Read line ranges, not whole files.
