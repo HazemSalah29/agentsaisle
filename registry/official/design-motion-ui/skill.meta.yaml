@@ -28,10 +28,20 @@ friendly:
       say: "My dialogs and list animations feel janky, check and fix the motion"
   firstTime: "Works on any web project. The checks only need Node. Nothing is downloaded and nothing is sent anywhere."
 demo:
+  url: /examples/motion-ui?embed=1
+  embed: true
   screenshots: []
-  video:
-    file: demo.mp4
-    poster: poster.jpg
-    seconds: 10.0
-    alt: "The same screen shown twice. The top version fades everything in at once with linear easing and a dialog that scales from nothing. The bottom version staggers the cards, slides the toast in, presses the button and opens the dialog with short ease-out motion."
-    caption: "Before and after on one screen. Only timing and easing change; the tokens come from the skill's own calm personality."
+  caption: "A live page built with Framer Motion that follows the skill's rules: one personality, tokens for every duration and curve, only transform and opacity, and reduced motion honoured."
+  hint: "Switch personality, replay the list, open the toast and the dialog, and flip between Before and After. Turn on Simulate reduced motion to see the fallback."
+  stepsTitle: "The rules the page follows"
+  steps:
+    - title: "One personality"
+      text: "Every duration, curve, stagger and travel distance comes from one token set. Switching personality changes the whole page together."
+    - title: "Enter slow, leave fast"
+      text: "Entrances use an ease-out at the base duration; exits use an ease-in at the fast duration, so the interface never makes you wait to be rid of something."
+    - title: "Only transform and opacity"
+      text: "Nothing animates width, height or position, so motion stays on the compositor and does not shift layout."
+    - title: "Stagger with a cap"
+      text: "Each item starts a few tens of milliseconds after the last, and the total never passes the personality's cap."
+    - title: "Reduced motion keeps the change"
+      text: "With reduced motion on, travel and scale disappear and durations collapse, but every state change is still visible."

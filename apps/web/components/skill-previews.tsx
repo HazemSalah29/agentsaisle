@@ -31,6 +31,9 @@ export function SkillPreviews({ skill }: { skill: RegistrySkill }) {
           title={`${skill.name} example: the page it generated for a real project`}
           caption={skill.demo.caption}
           steps={skill.demo.steps}
+          hint={skill.demo.hint}
+          stepsTitle={skill.demo.stepsTitle}
+          heading={skill.demo.hint ? "Try it" : undefined}
         />
       )}
 

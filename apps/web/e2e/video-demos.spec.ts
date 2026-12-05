@@ -5,15 +5,12 @@ import path from "node:path";
 type Skill = {
   name: string;
   internal?: boolean;
-  niche?: string;
   demo?: { video?: { file: string; poster: string; alt: string } };
 };
 const registry = JSON.parse(
   readFileSync(path.join(__dirname, "..", "public", "registry.json"), "utf8"),
 ) as { skills: Skill[] };
 const withVideo = registry.skills.filter((s) => s.demo?.video && !s.internal);
-// Only the Video aisle (niches video and animate) lists its players on /aisles/video.
-const inVideoAisle = withVideo.filter((s) => s.niche === "video" || s.niche === "animate");
 
 test.describe("sample videos", () => {
   test("there is one for each video skill and look", () => {
@@ -25,7 +22,6 @@ test.describe("sample videos", () => {
         "animate-sketch",
         "animate-story",
         "animate-world",
-        "design-motion-ui",
         "video-explainer",
         "video-kinetic",
         "video-showcase",
@@ -47,8 +43,8 @@ test.describe("sample videos", () => {
     await page.goto("/aisles/video");
     await expect(page.getByRole("heading", { name: "What each one makes" })).toBeVisible();
     const players = page.locator("video");
-    await expect(players).toHaveCount(inVideoAisle.length);
-    for (let i = 0; i < inVideoAisle.length; i++) {
+    await expect(players).toHaveCount(withVideo.length);
+    for (let i = 0; i < withVideo.length; i++) {
       const p = players.nth(i);
       await expect(p).toHaveAttribute("poster", /poster\.jpg$/);
       await expect(p).toHaveAttribute("preload", "none");
@@ -63,11 +59,5 @@ test.describe("sample videos", () => {
     await expect(page.getByRole("heading", { name: "See what it makes" })).toBeVisible();
     await expect(page.locator("video")).toHaveCount(1);
     await expect(page.getByText(/voice is synthetic/)).toBeVisible();
-  });
-
-  test("design-motion-ui shows its before and after video on its own page", async ({ page }) => {
-    await page.goto("/skills/design-motion-ui");
-    await expect(page.locator("video")).toHaveCount(1);
-    await expect(page.locator("video")).toHaveAttribute("poster", /poster\.jpg$/);
   });
 });

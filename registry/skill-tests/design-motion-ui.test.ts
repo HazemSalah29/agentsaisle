@@ -29,10 +29,6 @@ interface Lib {
   lintProject(files: { file: string; text: string }[]): Finding[];
   formatFindings(f: Finding[], cap?: number): string[];
 }
-interface FrameLib {
-  frameTimes(d: number, fps: number): number[];
-  parseArgs(a: string[]): { fps: number };
-}
 const lib = () => loadScript<Lib>(SKILL, "scripts/_motion.mjs");
 const rules = (f: Finding[]) => f.map((x) => x.rule);
 
@@ -153,13 +149,5 @@ describe("scripts as processes", () => {
       encoding: "utf8",
     });
     expect(r.stdout).toContain("calm:");
-  });
-});
-
-describe("render-demo helpers", () => {
-  it("computes frame times and validates fps", async () => {
-    const m = await loadScript<FrameLib>(SKILL, "scripts/render-demo.mjs");
-    expect(m.frameTimes(1000, 4)).toEqual([0, 250, 500, 750]);
-    expect(() => m.parseArgs(["--fps", "0"])).toThrow();
   });
 });
