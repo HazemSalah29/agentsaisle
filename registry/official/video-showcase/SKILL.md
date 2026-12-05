@@ -31,6 +31,11 @@ Turns a demo script into a polished screen demo. The recording, cursor path, cam
 7. `node <video-core>/scripts/check.mjs <project>`, then `render.mjs --draft`; look at one frame per scene before the final render.
 8. Write the hook and the close as `references/workflow.md` says, then voice (`video-voice`), the final render and `video-qa`. Offer the publish pack (`video-publish`). Never upload.
 
+## Sound
+
+- Sound: ask once per project (put it in the same short round as the other questions), save the answer, and never ask again. The options are 1 sound packs or the built-in effects, 2 music in code (an original score, ask the mood), 3 both, 4 the user's own licensed track (video formats), 5 silent. If nobody answers, take the default and say which. Rules and defaults: `video-music` `references/choice.md`. On a page whose `brand.md` says `niche: islamic` or `music: none`, never offer or suggest music: use option 1.
+- Set the answer in `video.json` `style`: `music` is `"score"` for music in code (with `mood`), `"pulse"` for the old bed, `"none"` for no music; `sfx: false` turns the effects off. The table is in `video-music` `references/choice.md`.
+
 ## Budget
 
 - Search first (grep, glob, symbol search). Read line ranges, not whole files.

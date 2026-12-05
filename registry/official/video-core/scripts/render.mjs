@@ -24,6 +24,7 @@ import { buildTiming } from "./timing.mjs";
 import { capLines, isEntry, isInside, parseArgs } from "./_lib.mjs";
 import { PRESETS, buildFilm } from "../assets/film/resolve.mjs";
 import { bed, synth, wav } from "../assets/film/sound.mjs";
+import { arcSections, compose } from "../assets/film/score.mjs";
 
 const AUDIO_EXT = [".wav", ".mp3", ".m4a", ".flac"];
 const FONT_EXT = /\.(woff2?|ttf|otf)$/i;
@@ -398,7 +399,24 @@ function main() {
   const musicAsset = video.music?.asset;
   let music = musicAsset && isInside(musicAsset) ? path.join(dir, musicAsset) : null;
   let duckDb = video.music?.duckUnderVoiceDb ?? -14;
-  if (!music && style.music !== "none") {
+  if (!music && style.music === "score") {
+    // An original score composed in code (video-music): one section per scene, with an energy arc.
+    music = path.join(work, "score.wav");
+    const sections = arcSections(timing.scenes.map((s) => s.seconds));
+    sections[sections.length - 1].seconds += 0.5;
+    const opts = { mood: style.mood ?? "warm", sections };
+    if (style.key !== undefined) opts.key = style.key;
+    if (style.bpm !== undefined) opts.bpm = style.bpm;
+    try {
+      writeFileSync(music, wav(compose(opts)));
+    } catch (e) {
+      fail(`music: could not compose the score (${e.message})`);
+    }
+    duckDb = video.music?.duckUnderVoiceDb ?? -21;
+    notes.push(
+      `music: an original score composed in code, mood ${opts.mood} (no licence needed); set style.music to "none" to turn it off`,
+    );
+  } else if (!music && style.music !== "none") {
     music = path.join(work, "bed.wav");
     writeFileSync(music, wav(bed({ seconds: timing.totalSeconds + 0.5, bpm: style.bpm ?? 104 })));
     duckDb = video.music?.duckUnderVoiceDb ?? -21;

@@ -1,4 +1,4 @@
-version: 0.3.0
+version: 0.3.1
 category: [video]
 clients: [claude-code]
 runs_scripts: true
@@ -13,6 +13,7 @@ permissions:
   needs_api_keys: []
 depends_on:
   - video-core
+  - video-music
   - video-voice
   - video-qa
   - video-publish

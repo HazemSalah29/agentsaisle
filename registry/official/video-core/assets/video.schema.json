@@ -146,7 +146,14 @@
           "enum": ["pop", "karaoke", "clean", "none"]
         },
         "music": {
-          "enum": ["pulse", "none"]
+          "enum": ["pulse", "score", "none"]
+        },
+        "mood": {
+          "enum": ["calm", "warm", "bright", "tense", "epic", "playful"]
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Ga-g][#b]?$"
         },
         "bpm": {
           "type": "integer",

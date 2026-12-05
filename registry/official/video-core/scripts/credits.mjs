@@ -121,7 +121,9 @@ export function buildCredits(video, manifest = null) {
     sound: [
       ...(video.music?.asset || video.style?.music === "none"
         ? []
-        : ["Music: an original bed synthesised by video-core (no samples, no licence needed)"]),
+        : video.style?.music === "score"
+          ? ["Music: an original score composed by video-music (no samples, no licence needed)"]
+          : ["Music: an original bed synthesised by video-core (no samples, no licence needed)"]),
       ...(video.style?.sfx === false
         ? []
         : ["Sound effects: original, synthesised by video-core (no samples, no licence needed)"]),

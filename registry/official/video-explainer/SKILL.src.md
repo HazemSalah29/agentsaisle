@@ -32,6 +32,11 @@ The user says what to explain in their own words; you make the best short the lo
 8. Offer the publish pack (`video-publish`): show the MP4 path, the score card, the QA lines and the credits. Never upload.
 9. Be honest about limits: synthetic voices are labelled, estimated word times can drift a little, and no one can promise a video will trend.
 
+## Sound
+
+<!-- include: _shared/sound-choice.md -->
+- Set the answer in `video.json` `style`: `music` is `"score"` for music in code (with `mood`), `"pulse"` for the old bed, `"none"` for no music; `sfx: false` turns the effects off. The table is in `video-music` `references/choice.md`.
+
 ## Budget
 
 <!-- include: _shared/read-budget.md -->
