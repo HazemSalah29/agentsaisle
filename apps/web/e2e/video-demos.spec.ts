@@ -22,6 +22,7 @@ test.describe("sample videos", () => {
         "animate-sketch",
         "animate-story",
         "animate-world",
+        "design-motion-ui",
         "video-explainer",
         "video-kinetic",
         "video-showcase",
