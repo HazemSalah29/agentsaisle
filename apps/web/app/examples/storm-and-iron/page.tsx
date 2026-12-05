@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoFilm } from "./PhotoFilm";
 import { StormAndIron } from "./StormAndIron";
 
 export const metadata: Metadata = {
@@ -15,7 +16,9 @@ export default function Page() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: embedScript }} />
-      <StormAndIron />
+      {/* With the photos in public/examples/storm-and-iron/film (git-ignored) the film kit plays them; otherwise the
+          procedural 3D set below is shown. */}
+      {process.env.NEXT_PUBLIC_STORM_PHOTOS ? <PhotoFilm /> : <StormAndIron />}
     </>
   );
 }

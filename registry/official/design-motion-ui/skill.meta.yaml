@@ -16,6 +16,7 @@ can_do:
   - "Generate duration, easing and stagger tokens as CSS, Tailwind or JSON"
   - "Add entrances, exits, press feedback, toasts and dialogs that move the way users expect"
   - "Check your code for slow, linear, layout-shifting or reduced-motion-blind animation"
+  - "Cut people and props out of your own photos, lift a floating emblem and fill the hole behind it"
   - "Build a cinematic scroll film: cut-out characters in a layered 3D scene with fog and realistic lightning"
 friendly:
   headline: "Motion that feels designed, not decorated."

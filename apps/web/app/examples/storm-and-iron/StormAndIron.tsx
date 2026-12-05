@@ -12,8 +12,6 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { LICENSED_ART } from "./art";
-import { createPhotoScene3D } from "./photo3d";
 import { createScene, type SceneHandle } from "./scene3d";
 import { PERSONALITIES } from "../../../lib/motion-demo";
 import { Hammer, Tyrant, Warden } from "./art";
@@ -130,11 +128,7 @@ export function StormAndIron() {
     let dead = false;
     (async () => {
       const canvas = canvasRef.current as HTMLCanvasElement;
-      // The photo film is tried first (it checks its assets before touching the canvas); then the 3D set.
-      const photo = LICENSED_ART.photos
-        ? await createPhotoScene3D({ canvas, reduced, base: LICENSED_ART.photos })
-        : null;
-      return photo ?? createScene({ canvas, reduced });
+      return createScene({ canvas, reduced });
     })()
       .then((h) => {
         if (dead) return h?.dispose();

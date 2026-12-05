@@ -19,7 +19,7 @@ test.describe("design-motion-ui example", () => {
   }) => {
     await page.goto("/skills/design-motion-ui");
     const frame = page.frameLocator("iframe");
-    await expect(frame.getByRole("img", { name: /armoured sovereign/ })).toBeVisible();
+    await expect(frame.getByRole("img", { name: /armoured/ })).toBeVisible();
     await expect(frame.getByRole("link", { name: "Skills" })).toHaveCount(0);
   });
 });

@@ -13,12 +13,7 @@ export const LICENSED_ART: {
   tyrantModel?: string;
   wardenModel?: string;
   hammerModel?: string;
-  /** Folder of prepared photo assets (doom.jpg, thor.jpg, plates, cut-outs, meta.json); enables the photo film. */
-  photos?: string;
-} = {
-  // Set NEXT_PUBLIC_STORM_PHOTOS=1 in apps/web/.env.local to use the photos in public/examples/storm-and-iron.
-  photos: process.env.NEXT_PUBLIC_STORM_PHOTOS ? "/examples/storm-and-iron" : undefined,
-};
+} = {};
 
 const STEEL = (id: string) => (
   <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">

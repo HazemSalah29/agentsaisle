@@ -30,12 +30,13 @@ Motion explains change: what appeared, what moved, what responded. This skill ch
 7. Check: `node <skill>/scripts/motion-lint.mjs <src folder>`. Fix every finding or say why it stays. Use `references/troubleshooting.md` for jank.
 
 ## Film mode (cinematic scroll page)
-Use when the user wants a movie-style or launch page where scrolling changes scenes. Read `references/film.md` first.
+Use when the user wants a movie-style or launch page where scrolling changes scenes. This is what `apps/web` `/examples/storm-and-iron` is built from. Read `references/film.md` first.
 1. Rights: ask where every image comes from. Never fetch or recreate characters, logos or likenesses from the web. Licensed files are supplied by the user, kept out of git, and named in `rightsNote`. See `references/film-assets.md`.
-2. Write the beats (2 or 3 scenes, one change each) and the scroll ranges. Prepare cut-outs: `subject-mask.mjs` (macOS) then `cutout.mjs`.
-3. Install the kit: `node <skill>/scripts/install-film-kit.mjs --write`. Add `three` yourself.
-4. Write the config (see `assets/film-example.config.json`) and render `<ScrollFilm>`. Lightning rules: `references/lightning.md`; start at half strength.
-5. Check: `node <skill>/scripts/film-check.mjs film.config.json --public ./public`, then `motion-lint.mjs`. Look at stills of every scene on a real GPU if you can.
+2. Write the beats (2 or 3 scenes, one change each) and the scroll ranges. Cross-fade neighbours over the same window.
+3. Cut-outs: `node <skill>/scripts/subject-mask.mjs photo.jpg mask.png` (macOS), then `prep-assets.mjs --photo photo.jpg --mask mask.png --name hero --out public/film --fade 30,12,90`. For a part that floats in front (an emblem), add `--float-mask part-mask.png --float-name part --fill "#3cdc64"`: it lifts the part and fills the hole.
+4. Install the kit: `node <skill>/scripts/install-film-kit.mjs --write`. Add `three` yourself. Copy `assets/film-example.config.json` and edit it (ranges, eyes, float box from step 3, camera moves, lightning strengths).
+5. Render `<ScrollFilm config alts base captions hint>` with the title card as children. Keep licensed photos in a git-ignored folder behind an environment switch, with original art or a plain fallback when it is off.
+6. Lightning: `references/lightning.md`; start at half strength. Check: `node <skill>/scripts/film-check.mjs film.config.json --public ./public`, then `motion-lint.mjs`. Look at stills of every scene.
 
 ## Budget
 - Search first (grep, glob, symbol search). Read line ranges, not whole files.

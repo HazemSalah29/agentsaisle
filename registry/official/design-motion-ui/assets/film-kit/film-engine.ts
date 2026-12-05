@@ -12,32 +12,49 @@ import {
 
 /**
  * Layered 3D film engine. Each scene is a transparent cut-out placed as a plane in a perspective scene, so the
- * camera and the pointer give real parallax between layers: backdrop fog behind, the character, floating parts in
+ * camera and the pointer give real parallax between layers: backdrop fog behind, the character, a floating part in
  * front, fog and dust in front of everything, and fractal lightning drawn on an additive layer.
  * Config-driven: you describe scenes, the engine does the rest. It never alters an image except to light it.
  */
+export interface FilmFloat {
+  /** Transparent PNG of the part (an emblem, a prop) under `base`. */
+  image: string;
+  /** Where it sits in the subject's source image, in pixels: x, y, width, height. */
+  box: [number, number, number, number];
+  /** Depth in front of the subject, default 0.75. */
+  z?: number;
+  /** Bob height in world units, default 0.12. */
+  bob?: number;
+  /** Extra rise (world units) while the scene is in, default 0. */
+  rise?: number;
+  /** A soft glow behind the part. */
+  glow?: { color: number; size?: number };
+  /** Short arcs crawling over the part, in the scene's lightning palette. */
+  arcs?: boolean;
+}
 export interface FilmScene {
   id: string;
   /** Transparent PNG of the subject, path under `base`. */
   image: string;
   /** Source size in pixels. */
   size: [number, number];
-  /** Scroll ranges 0..1: fully in by [1], starts leaving at [2], gone at [3]. [0] is where it begins to fade in. */
+  /** Scroll ranges 0..1: in start, in end, out start, out end. A zero-width fade is a hard cut. */
   range: [number, number, number, number];
   palette: "blue" | "green";
   /** Eye or emitter positions in source pixels (glow and optional eye lightning). */
   eyes?: Array<[number, number]>;
-  /** A part that floats in front of the subject (an emblem, a prop): transparent PNG and its box in source pixels. */
-  float?: { image: string; box: [number, number, number, number]; z?: number; bob?: number };
-  /** 0..1 strengths. Sky strikes need `sky`; arcs out of the eyes need `eyes`. */
+  /** World size of each eye glow. Default follows the spacing between the first two eyes. */
+  glow?: number;
+  float?: FilmFloat;
+  /** 0..1 strengths. Sky strikes need `sky` (1 is a strike every 1.8 s); arcs out of the eyes need `eyes`. */
   lightning?: { sky?: number; eyes?: number };
 }
 export interface FilmConfig {
   scenes: FilmScene[];
   /** World height of a photo plane, default 5.4. */
   planeHeight?: number;
-  /** Camera push (world units) across the first scene, default 1.4. */
-  push?: number;
+  /** Camera moves along the scroll: dz is the change in distance over the range (negative moves closer). */
+  camera?: Array<{ range: [number, number]; dz: number; ease?: boolean }>;
 }
 export interface FilmHandle {
   setProgress(p: number): void;
@@ -66,6 +83,7 @@ const FOG: Record<FilmScene["palette"], [number, number]> = {
   blue: [0x5a8cff, 0x3a5fc8],
   green: [0x4dd38a, 0x2fa860],
 };
+const CAM_Z = 9.2;
 
 export async function createFilm(opts: {
   canvas: HTMLCanvasElement;
@@ -95,7 +113,6 @@ export async function createFilm(opts: {
   };
 
   const scene = new T.Scene();
-  const CAM_Z = 9.2;
   const camera = new T.PerspectiveCamera(36, 1, 0.1, 60);
   const PH = config.planeHeight ?? 5.4;
   const first = config.scenes[0];
@@ -148,19 +165,24 @@ export async function createFilm(opts: {
     plane: THREE_NS.Mesh;
     mat: THREE_NS.MeshBasicMaterial;
     float?: {
+      def: FilmFloat;
       mesh: THREE_NS.Mesh;
       mat: THREE_NS.MeshBasicMaterial;
       rest: THREE_NS.Vector3;
       z: number;
       sc: number;
-      bob: number;
+      radius: number;
+      glow?: { s: THREE_NS.Sprite; mat: THREE_NS.SpriteMaterial };
     };
     glows: Array<{ s: THREE_NS.Sprite; mat: THREE_NS.SpriteMaterial }>;
+    glowSize: number;
     strikes: number[];
     skyId: number;
     sky: Stroke[][];
     eyeSlot: number;
     eyeArcs: Stroke[][];
+    arcSlot: number;
+    arcs: Stroke[][];
   }
   const built: Built[] = [];
   try {
@@ -195,13 +217,20 @@ export async function createFilm(opts: {
         const mesh = new T.Mesh(track(new T.PlaneGeometry(bw * K * sc, bh * K * sc)), fmat);
         mesh.renderOrder = 12;
         scene.add(mesh);
+        let glow: { s: THREE_NS.Sprite; mat: THREE_NS.SpriteMaterial } | undefined;
+        if (def.float.glow) {
+          glow = sprite(def.float.glow.color, 0.5, def.float.glow.size ?? 4.2, true, 11);
+          scene.add(glow.s);
+        }
         float = {
+          def: def.float,
           mesh,
           mat: fmat,
           rest: new T.Vector3(wx(bx + bw / 2, iw) * sc, wy(by + bh / 2, ih) * sc, z),
           z,
           sc,
-          bob: def.float.bob ?? 0.12,
+          radius: bw * K * sc * 0.5 * 0.98,
+          glow,
         };
       }
       // glow size follows the eye spacing so close-set eyes do not merge into one blob
@@ -213,7 +242,7 @@ export async function createFilm(opts: {
               (eyes[0]?.[1] ?? 0) - (eyes[1]?.[1] ?? 0),
             ) * K
           : 0.5;
-      const glowSize = Math.min(0.38, Math.max(0.12, gap * 0.8));
+      const glowSize = def.glow ?? Math.min(0.38, Math.max(0.12, gap * 0.8));
       const glows = eyes.map(([x, y]) => {
         const g = sprite(def.palette === "green" ? 0x7dff7a : 0x8cc8ff, 0.6, glowSize, true, 14);
         g.s.position.set(wx(x, iw), wy(y, ih), 0.05);
@@ -230,11 +259,14 @@ export async function createFilm(opts: {
         mat,
         float,
         glows,
+        glowSize,
         strikes,
         skyId: -1,
         sky: [],
         eyeSlot: -1,
         eyeArcs: [],
+        arcSlot: -1,
+        arcs: [],
       });
     }
   } catch {
@@ -327,6 +359,9 @@ export async function createFilm(opts: {
   let lastDrawn = false;
   const t0 = performance.now();
   const LOOP = 36000;
+  const moves = config.camera ?? [
+    { range: [0, first.range[3]] as [number, number], dz: -1.4, ease: true },
+  ];
 
   function frame() {
     raf = 0;
@@ -338,11 +373,12 @@ export async function createFilm(opts: {
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
 
-    camera.position.set(
-      pointer.sx * 0.4,
-      -pointer.sy * 0.22,
-      CAM_Z - easeOut(range(p, 0, first!.range[3])) * (config.push ?? 1.4),
-    );
+    let camZ = CAM_Z;
+    for (const m of moves)
+      camZ +=
+        (m.ease ? easeOut(range(p, m.range[0], m.range[1])) : range(p, m.range[0], m.range[1])) *
+        m.dz;
+    camera.position.set(pointer.sx * 0.4, -pointer.sy * 0.22, camZ);
     camera.lookAt(0, 0, 0);
 
     let flash = 0;
@@ -359,28 +395,63 @@ export async function createFilm(opts: {
         domO = o;
         dominant = b;
       }
-      if (b.float) {
-        b.float.mesh.visible = o > 0.01;
-        b.float.mat.opacity = o;
-        const bob = reduced ? 0 : Math.sin(s * 1.5) * b.float.bob;
-        b.float.mesh.position.set(b.float.rest.x, b.float.rest.y + bob, b.float.z);
-        b.float.mesh.rotation.z = reduced ? 0 : Math.sin(s * 0.9) * 0.025;
-      }
       const lt = b.def.lightning;
-      // how far into this scene's storm we are: 0 at fade-in, 1 once fully in
-      const k = range(p, b.def.range[0], b.def.range[1] + 0.2);
+      // how far into this scene's storm we are: 0 just after it fades in, 1 once it has built up
+      const k = range(p, b.def.range[1] + 0.04, b.def.range[1] + 0.26);
+      const pal = PAL[b.def.palette];
       let myFlash = 0;
-      if (!reduced && lt?.sky && o > 0.05) {
+
+      if (b.float) {
+        const f = b.float;
+        f.mesh.visible = o > 0.01;
+        f.mat.opacity = o;
+        const bob = reduced ? 0 : Math.sin(s * 1.5) * (f.def.bob ?? 0.12);
+        const rise = (f.def.rise ?? 0) * range(p, b.def.range[0], b.def.range[2]);
+        f.mesh.position.set(f.rest.x, f.rest.y + bob + rise, f.z);
+        f.mesh.rotation.z = reduced ? 0 : Math.sin(s * 0.9) * 0.025;
+        if (f.glow) {
+          f.glow.s.visible = o > 0.01;
+          f.glow.s.position.set(f.rest.x, f.rest.y + bob + rise, f.z - 0.1);
+          f.glow.mat.opacity = o * (0.4 + (reduced ? 0 : 0.18 * Math.sin(s * 3)) + flash * 0.3);
+        }
+        if (!reduced && f.def.arcs && o > 0.05 && bctx) {
+          const slot = Math.floor(s * 5);
+          if (slot !== b.arcSlot) {
+            b.arcSlot = slot;
+            const r = rng(900 + slot * 17);
+            const a0 = r() * Math.PI * 2;
+            const x0 = f.rest.x + Math.cos(a0) * f.radius;
+            const y0 = f.rest.y + Math.sin(a0) * f.radius;
+            b.arcs = [
+              makeBolt(r, [x0, y0], [x0 + (r() - 0.5) * 0.7, y0 + (r() - 0.5) * 0.7], {
+                levels: 4,
+                forks: 1,
+                rough: 0.35,
+              }),
+            ];
+          }
+          const flick = 0.4 + 0.6 * Math.abs(Math.sin(s * 15) * Math.sin(s * 4.1));
+          b.arcs.forEach((a) =>
+            drawBolt(bctx, a, (pt) => toPx([pt[0], pt[1] + bob + rise]), 1.1, o * 0.4 * flick, pal),
+          );
+          drew = true;
+        }
+      }
+
+      // sky strikes: one channel per strike, reused for every return stroke of that strike. Early in the scene only
+      // every other strike fires and they are dimmer; the storm builds to the full rate.
+      if (!reduced && lt?.sky && o > 0.05 && bctx) {
         let best = 0;
         let id = -1;
         b.strikes.forEach((st, n) => {
+          if (k < 0.4 && n % 2 === 1) return;
           const f = flicker(tl - st);
           if (f > best) {
             best = f;
             id = n;
           }
         });
-        if (best > 0.02 && bctx) {
+        if (best > 0.02) {
           if (id !== b.skyId) {
             b.skyId = id;
             const r = rng(4000 + id * 977 + b.def.id.length);
@@ -392,48 +463,56 @@ export async function createFilm(opts: {
                 rough: 0.3,
               }),
             ];
+            if (r() < 0.6)
+              b.sky.push(
+                makeBolt(r, [x0 + (r() < 0.5 ? -1.6 : 1.6), 3.5], [x0 + (r() - 0.5) * 3, 1 + r()], {
+                  levels: 6,
+                  forks: 3,
+                }),
+              );
           }
-          b.sky.forEach((st) => drawBolt(bctx, st, toPx, 2.6, best * 0.5 * o, PAL[b.def.palette]));
-          myFlash = best * lt.sky * k;
+          b.sky.forEach((st) => drawBolt(bctx, st, toPx, 2.6, best * 0.5 * o, pal));
+          myFlash = best * lt.sky * (k < 0.4 ? 0.5 : k);
           drew = true;
         }
       }
+
+      // lightning out of the eyes: arcs re-rolled about 7 times a second, flickering in between; two per eye at the peak
       const eyeStrength = lt?.eyes ?? 0;
       if (!reduced && eyeStrength > 0 && b.def.eyes && o > 0.05 && bctx) {
         const slot = Math.floor(s * 7);
         if (slot !== b.eyeSlot) {
           b.eyeSlot = slot;
           const r = rng(7000 + slot * 53);
+          const n = k > 0.6 ? 2 : 1;
           b.eyeArcs = [];
           for (const [x, y] of b.def.eyes) {
             const ex = wx(x, b.def.size[0]);
             const ey = wy(y, b.def.size[1]);
-            const ang = Math.PI / 2 + (r() - 0.5) * Math.PI * 1.5;
-            const len = 0.5 + r() * (0.35 + eyeStrength * 0.55);
-            b.eyeArcs.push(
-              makeBolt(r, [ex, ey], [ex + Math.cos(ang) * len, ey + Math.sin(ang) * len], {
-                levels: 5,
-                forks: 2,
-                rough: 0.32,
-              }),
-            );
+            for (let a = 0; a < n; a++) {
+              const ang = Math.PI / 2 + (r() - 0.5) * Math.PI * 1.5;
+              const len = 0.5 + r() * (0.35 + eyeStrength * k * 0.55);
+              b.eyeArcs.push(
+                makeBolt(r, [ex, ey], [ex + Math.cos(ang) * len, ey + Math.sin(ang) * len], {
+                  levels: 5,
+                  forks: 2,
+                  rough: 0.32,
+                }),
+              );
+            }
           }
         }
         const flick = 0.45 + 0.55 * Math.abs(Math.sin(s * 19) * Math.sin(s * 7.3 + 1));
         b.eyeArcs.forEach((a) =>
-          drawBolt(
-            bctx,
-            a,
-            toPx,
-            1.5,
-            o * (0.15 + 0.35 * eyeStrength * k) * flick,
-            PAL[b.def.palette],
-          ),
+          drawBolt(bctx, a, toPx, 1.5, o * (0.15 + 0.35 * eyeStrength * k) * flick, pal),
         );
         drew = true;
       }
+
+      const grow = eyeStrength > 0 ? 1 + 0.4 * k : 1;
       b.glows.forEach((g, i) => {
         g.s.visible = o > 0.01;
+        g.s.scale.setScalar(b.glowSize * grow);
         g.mat.opacity =
           o *
           Math.min(

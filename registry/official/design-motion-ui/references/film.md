@@ -37,6 +37,15 @@ Write the beats before any code, one line each: who is on screen, what changes, 
 - Import three.js on demand so the first paint is not blocked. Stop the loop when the stage is off screen (the kit does).
 - Test on a real GPU and a mid-range phone. Software rendering only proves it runs.
 
+## What the kit gives you (the storm-and-iron film)
+
+- **Camera moves** along the scroll (`camera: [{range, dz, ease}]`): push toward the first subject, settle wide for the next.
+- **A floating part** (`float`): a cut-out emblem or prop in front of the subject, bobbing, rising a little as the scene comes in, with a soft glow behind it and short arcs crawling over it.
+- **Eye glows and eye lightning**, sized from the eye spacing; the storm builds from a few quiet strikes to the full rate over the scene.
+- **Haze** (drifting coloured light behind the canvas), 3D fog in front and behind, and dust.
+- **Hints and captions**: a "Scroll" prompt that fades on the first scroll, one caption per scene plus one for the end card.
+- **Reduced motion**: same story, no drift, bobbing, haze, lightning or pointer parallax.
+
 ## Files
 
-`assets/film-kit/` holds `film-engine.ts` (the layered scene), `lightning.ts` and `ScrollFilm.tsx`. Install with `install-film-kit.mjs`, describe scenes in a config, check it with `film-check.mjs`.
+`assets/film-kit/` holds `film-engine.ts` (the layered scene), `lightning.ts` and `ScrollFilm.tsx`. Install with `install-film-kit.mjs`, make the cut-outs with `prep-assets.mjs`, describe scenes in a config (`assets/film-example.config.json` is the one the storm-and-iron page runs on), check it with `film-check.mjs`. A test keeps the installed copy on that page identical to the kit.

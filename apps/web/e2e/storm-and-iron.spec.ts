@@ -4,7 +4,7 @@ test("storm-and-iron scrolls from the first scene to the title card without hori
   page,
 }) => {
   await page.goto("/examples/storm-and-iron");
-  await expect(page.getByRole("img", { name: /armoured sovereign/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /armoured/ })).toBeVisible();
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   await page.evaluate((y) => scrollTo(0, y), total * 0.95);
   await expect(page.getByRole("heading", { name: "DOOMSDAY" })).toBeVisible();
@@ -14,7 +14,7 @@ test("storm-and-iron scrolls from the first scene to the title card without hori
 test("storm-and-iron works with reduced motion on and reaches the title card", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/examples/storm-and-iron");
-  await expect(page.getByRole("img", { name: /armoured sovereign/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /armoured/ })).toBeVisible();
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   await page.evaluate((y) => scrollTo(0, y), total * 0.95);
   await expect(page.getByRole("heading", { name: "DOOMSDAY" })).toBeVisible();

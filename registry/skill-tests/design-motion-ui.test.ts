@@ -370,3 +370,226 @@ describe("lightning renderer", () => {
     for (let k = 0; k <= 420; k += 10) expect(L.flicker(k)).toBeLessThanOrEqual(1);
   });
 });
+
+// ---- parity: what the skill ships is what the page runs ------------------------------------------------------------
+
+describe("the skill outputs the storm-and-iron example", () => {
+  const root = path.join(skillFile(SKILL, ""), "..", "..", "..");
+  const page = path.join(root, "apps/web/app/examples/storm-and-iron");
+  it("ships the same film config the page runs on (only the asset folder differs)", () => {
+    const shipped = JSON.parse(
+      readFileSync(skillFile(SKILL, "assets/film-example.config.json"), "utf8"),
+    );
+    const live = JSON.parse(readFileSync(path.join(page, "film.config.json"), "utf8"));
+    expect({ ...shipped, base: "" }).toEqual({ ...live, base: "" });
+  });
+  it("runs the page on the skill's kit: the installed copy is byte-identical", () => {
+    for (const f of ["film-engine.ts", "lightning.ts", "ScrollFilm.tsx"]) {
+      const a = readFileSync(skillFile(SKILL, `assets/film-kit/${f}`), "utf8");
+      const b = readFileSync(path.join(page, "kit", f), "utf8");
+      expect(b, `${f} drifted from the skill's kit; run install-film-kit --force`).toBe(a);
+    }
+  });
+});
+
+describe("film-check: float, glow and camera options", () => {
+  it("accepts the new options and rejects bad ones", async () => {
+    const { checkFilm } = await film();
+    const c = JSON.parse(readFileSync(skillFile(SKILL, "assets/film-example.config.json"), "utf8"));
+    expect(checkFilm(c)).toEqual([]);
+    const bad = JSON.parse(JSON.stringify(c));
+    bad.scenes[0].float.box = [700, 1200, 300, 300];
+    bad.scenes[0].float.bob = 2;
+    bad.scenes[0].glow = 5;
+    bad.camera = [{ range: [0.5, 0.2], dz: "x" }];
+    const rules = checkFilm(bad).map((p) => p.rule);
+    expect(rules).toEqual(expect.arrayContaining(["FC13", "FC14"]));
+    const far = JSON.parse(JSON.stringify(c));
+    far.camera = [{ range: [0, 1], dz: -9 }];
+    expect(checkFilm(far).map((p) => p.rule)).toContain("FC14");
+  });
+});
+
+// ---- prep helpers ------------------------------------------------------------------------------------------------
+
+interface PrepLib {
+  blur(a: Float32Array, w: number, h: number, r: number, p?: number): Float32Array;
+  cleanMask(m: Float32Array, w: number, h: number, e?: number): Float32Array;
+  keepLargest(a: Float32Array, w: number, h: number, t?: number): Float32Array;
+  edgeFade(a: Float32Array, w: number, h: number, l?: number, r?: number, b?: number): Float32Array;
+  dilate(m: ArrayLike<number>, w: number, h: number, r: number): Uint8Array;
+  bbox(a: Float32Array, w: number, h: number, t?: number): number[] | null;
+  inpaint(
+    rgba: Uint8ClampedArray,
+    mask: Uint8Array,
+    w: number,
+    h: number,
+    it?: number,
+  ): Uint8ClampedArray;
+  glow(
+    rgba: Uint8ClampedArray,
+    w: number,
+    h: number,
+    cx: number,
+    cy: number,
+    r: number,
+    c: number[],
+    s?: number,
+  ): Uint8ClampedArray;
+  withAlpha(rgba: Uint8ClampedArray, a: Float32Array): Uint8ClampedArray;
+  crop(rgba: Uint8ClampedArray, w: number, box: number[]): Uint8ClampedArray;
+  hexToRgb(h: string): number[];
+}
+const prep = () => loadScript<PrepLib>(SKILL, "scripts/_prep.mjs");
+
+describe("prep helpers", () => {
+  it("keeps only the largest blob", async () => {
+    const { keepLargest } = await prep();
+    const w = 20,
+      h = 10;
+    const a = new Float32Array(w * h);
+    for (let y = 1; y < 9; y++) for (let x = 1; x < 9; x++) a[y * w + x] = 1; // 8x8
+    a[5 * w + 15] = 1; // a speck
+    a[5 * w + 16] = 1;
+    const out = keepLargest(a, w, h);
+    expect(out[5 * w + 5]).toBe(1);
+    expect(out[5 * w + 15]).toBe(0);
+  });
+  it("feathers the borders and leaves the middle alone", async () => {
+    const { edgeFade } = await prep();
+    const w = 100,
+      h = 100;
+    const a = new Float32Array(w * h).fill(1);
+    const out = edgeFade(a, w, h, 20, 20, 40);
+    expect(out[50 * w + 0]).toBe(0);
+    expect(out[50 * w + 10]).toBeCloseTo(0.5);
+    expect(out[10 * w + 50]).toBe(1);
+    expect(out[99 * w + 50]).toBe(0);
+    expect(out[60 * w + 99]).toBe(0);
+  });
+  it("cleans a mask: erodes a soft edge and keeps the core", async () => {
+    const { cleanMask } = await prep();
+    const w = 40,
+      h = 40;
+    const m = new Float32Array(w * h);
+    for (let y = 10; y < 30; y++) for (let x = 10; x < 30; x++) m[y * w + x] = 1;
+    const out = cleanMask(m, w, h, 0.6);
+    expect(out[20 * w + 20]).toBeGreaterThan(0.95);
+    expect(out[5 * w + 5]).toBe(0);
+    expect(out[20 * w + 10]).toBeLessThan(1);
+  });
+  it("fills a hole from its surroundings", async () => {
+    const { inpaint } = await prep();
+    const w = 24,
+      h = 24;
+    const px = new Uint8ClampedArray(w * h * 4);
+    const mask = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      px.set([200, 40, 40, 255], i * 4);
+    }
+    for (let y = 8; y < 16; y++)
+      for (let x = 8; x < 16; x++) {
+        mask[y * w + x] = 1;
+        px.set([0, 0, 0, 255], (y * w + x) * 4);
+      }
+    inpaint(px, mask, w, h, 200);
+    const i = (12 * w + 12) * 4;
+    expect(Math.abs((px[i] ?? 0) - 200)).toBeLessThan(20);
+    expect(Math.abs((px[i + 1] ?? 0) - 40)).toBeLessThan(20);
+  });
+  it("dilates, finds a bounding box, crops and applies alpha", async () => {
+    const { dilate, bbox, crop, withAlpha, glow, hexToRgb } = await prep();
+    const w = 10,
+      h = 10;
+    const m = new Float32Array(w * h);
+    m[5 * w + 5] = 1;
+    expect(dilate(m, w, h, 2).reduce((a, b) => a + b, 0)).toBe(25);
+    expect(bbox(m, w, h)).toEqual([5, 5, 1, 1]);
+    expect(bbox(new Float32Array(w * h), w, h)).toBeNull();
+    const px = new Uint8ClampedArray(w * h * 4).fill(255);
+    expect(crop(px, w, [2, 2, 3, 4]).length).toBe(3 * 4 * 4);
+    const a = new Float32Array(w * h).fill(0.5);
+    expect(withAlpha(px, a)[3]).toBe(128);
+    const g = new Uint8ClampedArray(w * h * 4).fill(0);
+    glow(g, w, h, 5, 5, 4, hexToRgb("#00ff00"));
+    expect(g[(5 * w + 5) * 4 + 1]).toBeGreaterThan(100);
+    expect(() => hexToRgb("green")).toThrow();
+  });
+});
+
+const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
+describe.skipIf(!hasFfmpeg)("prep-assets end to end (needs ffmpeg)", () => {
+  it("makes a cut-out and lifts a floating part, then refuses bad input", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "prep-"));
+    const ff = (args: string[]) =>
+      spawnSync("ffmpeg", ["-y", "-v", "error", ...args], { encoding: "utf8" });
+    // a red 64x64 photo with a blue square; a mask that selects the middle; a float mask over the blue square
+    ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=red:s=64x64:d=1",
+      "-vf",
+      "drawbox=x=24:y=24:w=16:h=16:color=blue:t=fill",
+      "-frames:v",
+      "1",
+      path.join(dir, "p.png"),
+    ]);
+    ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=black:s=64x64:d=1",
+      "-vf",
+      "drawbox=x=8:y=8:w=48:h=48:color=white:t=fill",
+      "-frames:v",
+      "1",
+      path.join(dir, "m.png"),
+    ]);
+    ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=black:s=64x64:d=1",
+      "-vf",
+      "drawbox=x=24:y=24:w=16:h=16:color=white:t=fill",
+      "-frames:v",
+      "1",
+      path.join(dir, "f.png"),
+    ]);
+    const run = (args: string[]) =>
+      spawnSync("node", [skillFile(SKILL, "scripts/prep-assets.mjs"), ...args], {
+        encoding: "utf8",
+      });
+    const r = run([
+      "--photo",
+      path.join(dir, "p.png"),
+      "--mask",
+      path.join(dir, "m.png"),
+      "--name",
+      "s",
+      "--out",
+      path.join(dir, "o"),
+      "--float-mask",
+      path.join(dir, "f.png"),
+      "--float-name",
+      "part",
+      "--fill",
+      "#00ff00",
+    ]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("s-cut.png");
+    expect(r.stdout).toMatch(/box \[/);
+    expect(existsSync(path.join(dir, "o", "s-cut.png"))).toBe(true);
+    expect(existsSync(path.join(dir, "o", "part.png"))).toBe(true);
+    expect(run(["--photo", "nope.jpg", "--mask", "nope.png"]).status).toBe(2);
+    expect(
+      run(["--photo", path.join(dir, "p.png"), "--mask", path.join(dir, "m.png"), "--fade", "1,2"])
+        .status,
+    ).toBe(2);
+    expect(
+      run(["--photo", path.join(dir, "p.png"), "--mask", path.join(dir, "m.png"), "--name", "../x"])
+        .status,
+    ).toBe(2);
+  });
+});

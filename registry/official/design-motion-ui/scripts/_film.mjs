@@ -81,6 +81,28 @@ export function checkFilm(cfg, exists) {
     }
     if (lt?.eyes && !(Array.isArray(s.eyes) && s.eyes.length))
       bad("FC08", `${at}: lightning.eyes needs eyes positions`);
+    if (s.glow !== undefined && !(typeof s.glow === "number" && s.glow > 0 && s.glow <= 1))
+      bad("FC13", `${at}: glow must be a world size above 0 and at most 1`);
+    const fl = s.float;
+    if (fl) {
+      if (typeof fl.image !== "string" || !/\.png$/i.test(fl.image))
+        bad("FC13", `${at}: float.image must be a transparent .png`);
+      if (
+        !Array.isArray(fl.box) ||
+        fl.box.length !== 4 ||
+        !fl.box.every((n) => typeof n === "number" && n >= 0)
+      )
+        bad("FC13", `${at}: float.box must be [x, y, width, height] in source pixels`);
+      else if (
+        Array.isArray(sz) &&
+        (fl.box[0] + fl.box[2] > sz[0] || fl.box[1] + fl.box[3] > sz[1])
+      )
+        bad("FC13", `${at}: float.box falls outside the ${sz.join("x")} image`);
+      if (fl.z !== undefined && !(typeof fl.z === "number" && fl.z >= 0 && fl.z <= 3))
+        bad("FC13", `${at}: float.z must be 0 to 3`);
+      if (fl.bob !== undefined && !(typeof fl.bob === "number" && fl.bob >= 0 && fl.bob <= 0.4))
+        bad("FC13", `${at}: float.bob must be 0 to 0.4 world units (more reads as shaking)`);
+    }
   });
   // The stage must never be empty and a scene must not be half-visible forever.
   const valid = scenes.filter((s) => Array.isArray(s?.range) && s.range.length === 4);
@@ -107,6 +129,26 @@ export function checkFilm(cfg, exists) {
       "FC11",
       `textures need about ${(memory / 1048576).toFixed(0)} MB of GPU memory; keep it under 128 MB`,
     );
+  if (cfg.camera !== undefined) {
+    const cam = Array.isArray(cfg.camera) ? cfg.camera : [];
+    if (!Array.isArray(cfg.camera)) bad("FC14", "camera must be a list of moves");
+    let total = 0;
+    cam.forEach((m, i) => {
+      if (
+        !Array.isArray(m?.range) ||
+        m.range.length !== 2 ||
+        !(m.range[0] >= 0 && m.range[1] <= 1 && m.range[0] <= m.range[1]) ||
+        typeof m.dz !== "number"
+      )
+        bad("FC14", `camera move ${i + 1}: needs range [from, to] within 0 to 1 and a numeric dz`);
+      else total += m.dz;
+    });
+    if (cam.length && Math.abs(total) > 3)
+      bad(
+        "FC14",
+        `camera moves add up to ${total.toFixed(1)} units; keep it within 3 so layers stay in frame`,
+      );
+  }
   const alts = cfg.alts;
   if (
     !Array.isArray(alts) ||
