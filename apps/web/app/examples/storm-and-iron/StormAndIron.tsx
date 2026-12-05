@@ -4,13 +4,15 @@ import {
   cubicBezier,
   m,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createScene, type SceneHandle } from "./scene3d";
 import { PERSONALITIES } from "../../../lib/motion-demo";
 import { Hammer, Tyrant, Warden } from "./art";
 
@@ -108,12 +110,38 @@ export function StormAndIron() {
   useEffect(() => {
     if (reduced) return;
     const on = (e: PointerEvent) => {
-      mx.set((e.clientX / window.innerWidth) * 2 - 1);
-      my.set((e.clientY / window.innerHeight) * 2 - 1);
+      const x = (e.clientX / window.innerWidth) * 2 - 1;
+      const y = (e.clientY / window.innerHeight) * 2 - 1;
+      mx.set(x);
+      my.set(y);
+      glRef.current?.setPointer(x, y);
     };
     window.addEventListener("pointermove", on, { passive: true });
     return () => window.removeEventListener("pointermove", on);
   }, [mx, my, reduced]);
+
+  // The 3D set (three.js, loaded on demand). If WebGL is unavailable the SVG figures below are shown instead.
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<SceneHandle | null>(null);
+  const [gl, setGl] = useState<"pending" | "ok" | "fail">("pending");
+  useEffect(() => {
+    let dead = false;
+    createScene({ canvas: canvasRef.current as HTMLCanvasElement, reduced })
+      .then((h) => {
+        if (dead) return h?.dispose();
+        if (!h) return setGl("fail");
+        glRef.current = h;
+        h.setProgress(p.get());
+        setGl("ok");
+      })
+      .catch(() => !dead && setGl("fail"));
+    return () => {
+      dead = true;
+      glRef.current?.dispose();
+      glRef.current = null;
+    };
+  }, [reduced, p]);
+  useMotionValueEvent(p, "change", (v) => glRef.current?.setProgress(v));
 
   // Scene A: the tyrant pushes in and fades out (a film "push and dissolve").
   const aOpacity = useTransform(p, [0, 0.26, 0.38], [1, 1, 0]);
@@ -171,66 +199,77 @@ export function StormAndIron() {
           <m.div className="absolute inset-0" style={{ opacity: blueBg }}>
             <Fog tint="rgba(100,150,255,0.45)" reduced={reduced} />
           </m.div>
-          <Lightning intensity={bolts} reduced={reduced} />
+          {gl === "fail" && <Lightning intensity={bolts} reduced={reduced} />}
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label="An armoured sovereign in a green hood, then a storm warrior recalling his hammer under lightning"
+            className="absolute inset-0 h-full w-full"
+          />
 
-          {/* scene A */}
-          <m.div
-            className="absolute inset-0 grid place-items-center"
-            style={{ opacity: aOpacity, y: aY, scale: aScale }}
-          >
-            <div
-              className="h-[78vh] [perspective:900px]"
-              style={{ filter: "drop-shadow(0 0 60px rgba(80,220,120,.35))" }}
-            >
+          {/* 2D fallback figures, only when WebGL is unavailable */}
+          {gl === "fail" && (
+            <>
+              {/* scene A */}
               <m.div
-                className="h-full"
-                style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+                className="absolute inset-0 grid place-items-center"
+                style={{ opacity: aOpacity, y: aY, scale: aScale }}
               >
-                <m.div
-                  className="h-full"
-                  initial={{ opacity: 0, y: T.travel * 2 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: T.dur.hero / 1000, ease: enter }}
+                <div
+                  className="h-[78vh] [perspective:900px]"
+                  style={{ filter: "drop-shadow(0 0 60px rgba(80,220,120,.35))" }}
                 >
-                  <Tyrant label="An armoured sovereign in a green hood, eyes glowing" />
-                </m.div>
+                  <m.div
+                    className="h-full"
+                    style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+                  >
+                    <m.div
+                      className="h-full"
+                      initial={{ opacity: 0, y: T.travel * 2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: T.dur.hero / 1000, ease: enter }}
+                    >
+                      <Tyrant label="An armoured sovereign in a green hood, eyes glowing" />
+                    </m.div>
+                  </m.div>
+                </div>
               </m.div>
-            </div>
-          </m.div>
 
-          {/* scene B */}
-          <m.div
-            className="absolute inset-0 grid place-items-center"
-            style={{ opacity: bOpacity, y: bY }}
-          >
-            <div
-              className="relative h-[78vh] aspect-[400/560]"
-              style={{ filter: "drop-shadow(0 0 60px rgba(120,170,255,.4))" }}
-            >
-              <Warden
-                label="A storm warrior raising a hand, lightning in his eyes"
-                eyeGlow={
-                  <m.g style={{ opacity: eyes }}>
-                    <circle cx="187" cy="150" r="9" fill="#9fd4ff" opacity="0.55" />
-                    <circle cx="213" cy="150" r="9" fill="#9fd4ff" opacity="0.55" />
-                    <circle cx="187" cy="150" r="3.5" fill="#fff" />
-                    <circle cx="213" cy="150" r="3.5" fill="#fff" />
-                  </m.g>
-                }
-              />
+              {/* scene B */}
               <m.div
-                className="absolute w-[22%]"
-                style={{ left: "75%", top: "-1%", x: hx, y: hy, rotate: hr }}
+                className="absolute inset-0 grid place-items-center"
+                style={{ opacity: bOpacity, y: bY }}
               >
-                <Hammer label="A heavy war hammer" />
+                <div
+                  className="relative h-[78vh] aspect-[400/560]"
+                  style={{ filter: "drop-shadow(0 0 60px rgba(120,170,255,.4))" }}
+                >
+                  <Warden
+                    label="A storm warrior raising a hand, lightning in his eyes"
+                    eyeGlow={
+                      <m.g style={{ opacity: eyes }}>
+                        <circle cx="187" cy="150" r="9" fill="#9fd4ff" opacity="0.55" />
+                        <circle cx="213" cy="150" r="9" fill="#9fd4ff" opacity="0.55" />
+                        <circle cx="187" cy="150" r="3.5" fill="#fff" />
+                        <circle cx="213" cy="150" r="3.5" fill="#fff" />
+                      </m.g>
+                    }
+                  />
+                  <m.div
+                    className="absolute w-[22%]"
+                    style={{ left: "75%", top: "-1%", x: hx, y: hy, rotate: hr }}
+                  >
+                    <Hammer label="A heavy war hammer" />
+                  </m.div>
+                  <m.div
+                    className="absolute h-40 w-40 rounded-full border-2 border-[#9fd4ff]"
+                    style={{ left: "75%", top: "4%", scale: ring, opacity: ringO }}
+                    aria-hidden
+                  />
+                </div>
               </m.div>
-              <m.div
-                className="absolute h-40 w-40 rounded-full border-2 border-[#9fd4ff]"
-                style={{ left: "75%", top: "4%", scale: ring, opacity: ringO }}
-                aria-hidden
-              />
-            </div>
-          </m.div>
+            </>
+          )}
 
           {/* impact flash (disabled under reduced motion) */}
           <m.div
