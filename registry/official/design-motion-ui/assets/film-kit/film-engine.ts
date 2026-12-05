@@ -204,8 +204,18 @@ export async function createFilm(opts: {
           bob: def.float.bob ?? 0.12,
         };
       }
-      const glows = (def.eyes ?? []).map(([x, y]) => {
-        const g = sprite(def.palette === "green" ? 0x7dff7a : 0x8cc8ff, 0.6, 0.38, true, 14);
+      // glow size follows the eye spacing so close-set eyes do not merge into one blob
+      const eyes = def.eyes ?? [];
+      const gap =
+        eyes.length > 1
+          ? Math.hypot(
+              (eyes[0]?.[0] ?? 0) - (eyes[1]?.[0] ?? 0),
+              (eyes[0]?.[1] ?? 0) - (eyes[1]?.[1] ?? 0),
+            ) * K
+          : 0.5;
+      const glowSize = Math.min(0.38, Math.max(0.12, gap * 0.8));
+      const glows = eyes.map(([x, y]) => {
+        const g = sprite(def.palette === "green" ? 0x7dff7a : 0x8cc8ff, 0.6, glowSize, true, 14);
         g.s.position.set(wx(x, iw), wy(y, ih), 0.05);
         scene.add(g.s);
         return g;

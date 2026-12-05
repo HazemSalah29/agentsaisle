@@ -335,7 +335,7 @@ export async function createPhotoScene3D(opts: {
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
 
     const aO = 1 - range(p, 0.3, 0.42);
-    const bO = range(p, 0.34, 0.46) * (1 - range(p, 0.84, 0.92));
+    const bO = range(p, 0.3, 0.42) * (1 - range(p, 0.84, 0.92));
     setGroup(doomItems, aO);
     setGroup(thorItems, bO);
     const tl = t % LOOP;

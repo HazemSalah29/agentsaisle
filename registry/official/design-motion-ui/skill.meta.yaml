@@ -32,20 +32,20 @@ friendly:
       say: "Build a cinematic scroll page for my film, using the images in ./art"
   firstTime: "Works on any web project. The checks only need Node. Nothing is downloaded and nothing is sent anywhere."
 demo:
-  url: /examples/motion-ui?embed=1
+  url: /examples/film?embed=1
   embed: true
   screenshots: []
-  caption: "A live page built with Framer Motion that follows the skill's rules: one personality, tokens for every duration and curve, only transform and opacity, and reduced motion honoured."
-  hint: "Switch personality, replay the list, open the toast and the dialog, and flip between Before and After. Turn on Simulate reduced motion to see the fallback."
-  stepsTitle: "The rules the page follows"
+  caption: "A cinematic scroll film built with this skill's own kit: cut-out characters standing in a layered 3D set, drifting fog, and lightning that branches and flickers like the real thing. The art is original."
+  hint: "Scroll inside the frame. The first scene pushes in while the sigil floats; the cut brings in the storm, with lightning arcing from the eyes. Move your mouse to shift the layers against each other."
+  stepsTitle: "How the film is built"
   steps:
-    - title: "One personality"
-      text: "Every duration, curve, stagger and travel distance comes from one token set. Switching personality changes the whole page together."
-    - title: "Enter slow, leave fast"
-      text: "Entrances use an ease-out at the base duration; exits use an ease-in at the fast duration, so the interface never makes you wait to be rid of something."
-    - title: "Only transform and opacity"
-      text: "Nothing animates width, height or position, so motion stays on the compositor and does not shift layout."
-    - title: "Stagger with a cap"
-      text: "Each item starts a few tens of milliseconds after the last, and the total never passes the personality's cap."
-    - title: "Reduced motion keeps the change"
-      text: "With reduced motion on, travel and scale disappear and durations collapse, but every state change is still visible."
+    - title: "Story first"
+      text: "Two beats, one change each: a push-in on the sovereign, then a cut to the storm. The scroll ranges are written down and checked for gaps before any code."
+    - title: "Cut-outs in depth"
+      text: "Each character is a transparent cut-out placed as a plane in a perspective scene. The sigil floats in front, fog sits in front and behind, so the layers shift against each other."
+    - title: "Lightning that looks real"
+      text: "A fractal channel with thinning forks, a white core inside a blue bloom, and the same channel flickering through return strokes. The fog and characters brighten with each strike."
+    - title: "Safe by default"
+      text: "Flashes stay well under three per second, the screen wash stays faint, and reduced motion shows the same story with no drift, bobbing or lightning. The config declares where every image comes from."
+    - title: "Checked, then shipped"
+      text: "film-check validates the ranges, flash limits, image files and rights; motion-lint checks the rest of the code."

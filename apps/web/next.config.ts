@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
           { key: "Access-Control-Allow-Origin", value: "*" },
         ],
       },
+      {
+        // The film example runs inside a sandboxed frame with no origin, so its textures and the site fonts
+        // need a CORS header. These are our own public example images and fonts.
+        source: "/examples/film/:file*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
+        source: "/_next/static/media/:file*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
     ];
   },
 };

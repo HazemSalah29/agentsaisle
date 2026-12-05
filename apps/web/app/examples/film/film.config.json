@@ -1,0 +1,36 @@
+{
+  "rights": "original",
+  "base": "examples/film",
+  "end": [0.84, 0.94],
+  "alts": [
+    "An armoured, hooded figure with glowing green eyes, a sigil floating before the chest, in green fog",
+    "A long-haired warrior raising a hammer in a blue storm, lightning arcing from his eyes"
+  ],
+  "scenes": [
+    {
+      "id": "sovereign",
+      "image": "tyrant-cut.png",
+      "size": [800, 1120],
+      "range": [0, 0, 0.3, 0.42],
+      "palette": "green",
+      "eyes": [
+        [356, 316],
+        [444, 316]
+      ],
+      "float": { "image": "emblem.png", "box": [270, 570, 260, 260], "z": 0.75, "bob": 0.12 },
+      "lightning": { "sky": 0 }
+    },
+    {
+      "id": "storm",
+      "image": "warrior-cut.png",
+      "size": [800, 1120],
+      "range": [0.3, 0.42, 0.84, 0.92],
+      "palette": "blue",
+      "eyes": [
+        [374, 300],
+        [426, 300]
+      ],
+      "lightning": { "sky": 0.5, "eyes": 0.5 }
+    }
+  ]
+}
