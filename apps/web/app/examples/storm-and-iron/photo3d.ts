@@ -308,10 +308,10 @@ export async function createPhotoScene3D(opts: {
       it.mat.opacity = it.base * a;
     }
   };
-  // Strike times (ms into a loop): two quiet ones early, then one about every 0.9 s once the storm builds.
-  const LOOP = 18000;
+  // Strike times (ms into a loop): two quiet ones early, then one about every 1.8 s once the storm builds.
+  const LOOP = 18300;
   const STRIKES_CALM = [900, 4200];
-  const STRIKES_STORM = Array.from({ length: 18 }, (_, i) => 300 + i * 900);
+  const STRIKES_STORM = Array.from({ length: 10 }, (_, i) => 300 + i * 1800);
   const strikeAt = (t: number, list: number[]) => {
     let best = 0;
     let id = -1;
@@ -370,11 +370,11 @@ export async function createPhotoScene3D(opts: {
 
     // flashes light the whole set: the planes lift, the fog glows, a cool wash covers the screen
     for (const m of [doom.mat, thor.mat])
-      (m as THREE_NS.MeshBasicMaterial).color.setScalar(1 + flash * 0.22);
-    (flashPlane.material as THREE_NS.MeshBasicMaterial).opacity = flash * 0.06;
+      (m as THREE_NS.MeshBasicMaterial).color.setScalar(1 + flash * 0.11);
+    (flashPlane.material as THREE_NS.MeshBasicMaterial).opacity = flash * 0.03;
     const green = range(p, 0.2, 0.42);
     fogs.forEach((f, i) => {
-      f.f.mat.opacity = f.baseOpacity + flash * 0.16;
+      f.f.mat.opacity = f.baseOpacity + flash * 0.08;
       f.f.mat.color.set(green < 0.5 ? (i % 2 ? 0x4dd38a : 0x2fa860) : i % 2 ? 0x5a8cff : 0x3a5fc8);
       if (!reduced) {
         f.f.s.position.x = f.baseX + Math.sin(s * 0.12 + f.ph) * 1.2;
@@ -422,9 +422,7 @@ export async function createPhotoScene3D(opts: {
               : []),
           ];
         }
-        skyBolts.forEach((b) =>
-          drawBolt(bctx, b, toPx, 2.6, strike.f * (0.8 + storm.f * 0.2), BLUE),
-        );
+        skyBolts.forEach((b) => drawBolt(bctx, b, toPx, 2.6, strike.f * 0.5, BLUE));
         drew = true;
       }
       // lightning from Thor's eyes: arcs re-rolled about 7 times a second, flickering in between
@@ -433,14 +431,14 @@ export async function createPhotoScene3D(opts: {
         if (slot !== eyeSlot) {
           eyeSlot = slot;
           const r = rng(7000 + slot * 53);
-          const n = 1 + Math.round(stormK * 2);
+          const n = stormK > 0.6 ? 2 : 1;
           eyeArcs = [];
           for (const [x, y] of THOR_EYES) {
             const ex = wx(x, meta.thor.w);
             const ey = wy(y, meta.thor.h);
             for (let i = 0; i < n; i++) {
               const ang = Math.PI / 2 + (r() - 0.5) * Math.PI * 1.5;
-              const len = 0.6 + r() * (0.5 + stormK * 0.9);
+              const len = 0.5 + r() * (0.35 + stormK * 0.55);
               eyeArcs.push(
                 makeBolt(r, [ex, ey], [ex + Math.cos(ang) * len, ey + Math.sin(ang) * len], {
                   levels: 5,
@@ -453,7 +451,7 @@ export async function createPhotoScene3D(opts: {
         }
         const flick = 0.45 + 0.55 * Math.abs(Math.sin(s * 19) * Math.sin(s * 7.3 + 1));
         eyeArcs.forEach((a) =>
-          drawBolt(bctx, a, toPx, 1.5, bO * (0.3 + 0.7 * stormK) * flick, BLUE),
+          drawBolt(bctx, a, toPx, 1.5, bO * (0.15 + 0.35 * stormK) * flick, BLUE),
         );
         drew = true;
       }
@@ -464,7 +462,7 @@ export async function createPhotoScene3D(opts: {
           logoSlot = slot;
           const r = rng(900 + slot * 17);
           logoArcs = [];
-          for (let i = 0; i < 2; i++) {
+          for (let i = 0; i < 1; i++) {
             const a0 = r() * Math.PI * 2;
             const rad = 0.82 * logo.sc;
             const x0 = logoRest.x + Math.cos(a0) * rad;
@@ -480,7 +478,7 @@ export async function createPhotoScene3D(opts: {
         }
         const flick = 0.4 + 0.6 * Math.abs(Math.sin(s * 15) * Math.sin(s * 4.1));
         logoArcs.forEach((a) =>
-          drawBolt(bctx, a, (pt) => toPx([pt[0], pt[1] + bob]), 1.1, aO * 0.8 * flick, GREEN),
+          drawBolt(bctx, a, (pt) => toPx([pt[0], pt[1] + bob]), 1.1, aO * 0.4 * flick, GREEN),
         );
         drew = true;
       }
