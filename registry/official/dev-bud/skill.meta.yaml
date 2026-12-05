@@ -1,0 +1,13 @@
+version: 0.1.0
+category: [code, workflow]
+clients: [claude-code, codex, cursor]
+runs_scripts: false
+niche: core
+kind: quality
+tier: core
+permissions:
+  tools: [Read, Grep, Glob, Edit, Write]
+  writes_files: true
+  runs_scripts: false
+  network: false
+  needs_api_keys: []
