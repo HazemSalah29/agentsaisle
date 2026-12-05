@@ -302,7 +302,11 @@ export function MotionExample() {
           <p className="hud-label text-muted">
             Only transform and opacity animate here. Check your own project with
             <code className="mx-1">motion-lint</code> and generate tokens with
-            <code className="mx-1">motion-tokens</code>.
+            <code className="mx-1">motion-tokens</code>.{" "}
+            <a href="/examples/storm-and-iron" className="underline underline-offset-4">
+              See the same rules at film scale
+            </a>
+            .
           </p>
         </section>
       </div>
