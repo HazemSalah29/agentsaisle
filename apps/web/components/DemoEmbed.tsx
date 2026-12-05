@@ -7,22 +7,26 @@ interface Props {
   /** What the example project is. */
   caption?: ReactNode;
   steps?: Array<{ title: string; text: string }>;
+  /** What to try in the frame. */
+  hint?: string;
+  stepsTitle?: string;
+  heading?: string;
 }
 
 /**
  * An interactive example shown in the page. The frame is sandboxed with scripts only: no same-origin
  * access, forms, popups or navigation, so the demo cannot touch the rest of the site.
  */
-export function DemoEmbed({ url, title, caption, steps }: Props) {
+export function DemoEmbed({ url, title, caption, steps, hint, stepsTitle, heading }: Props) {
   return (
     <section aria-labelledby="demo" className="space-y-5">
       <h2 id="demo" className="text-xl">
-        See it on a real project
+        {heading ?? "See it on a real project"}
       </h2>
       {caption ? <p className="max-w-3xl text-sm text-muted">{caption}</p> : null}
       <p className="hud-label text-muted">
-        This is the live page the skill wrote. Click a component, pick a flow and press Play, open
-        the Risks tab, or double-click a component that shows a count to look inside it.
+        {hint ??
+          "This is the live page the skill wrote. Click a component, pick a flow and press Play, open the Risks tab, or double-click a component that shows a count to look inside it."}
       </p>
       <div className="border border-line-strong bg-bg-raised">
         <iframe
@@ -46,7 +50,7 @@ export function DemoEmbed({ url, title, caption, steps }: Props) {
       </p>
       {steps && steps.length > 0 ? (
         <div className="space-y-3">
-          <h3 className="text-lg">How /arch-visualize mapped it</h3>
+          <h3 className="text-lg">{stepsTitle ?? "How /arch-visualize mapped it"}</h3>
           <ol className="max-w-3xl space-y-3 text-sm">
             {steps.map((s, i) => (
               <li key={s.title} className="flex gap-4 border border-line bg-bg-raised p-4">

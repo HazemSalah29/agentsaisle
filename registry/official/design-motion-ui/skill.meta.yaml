@@ -1,0 +1,52 @@
+version: 0.2.0
+category: [design]
+clients: [claude-code, codex, cursor]
+runs_scripts: true
+niche: design
+kind: quality
+tier: specialty
+permissions:
+  tools: [Read, Grep, Glob, Edit, Write, Bash]
+  writes_files: true
+  runs_scripts: true
+  network: false
+  needs_api_keys: []
+can_do:
+  - "Choose one motion personality (calm, snappy, playful or premium) and keep it across the whole UI"
+  - "Generate duration, easing and stagger tokens as CSS, Tailwind or JSON"
+  - "Add entrances, exits, press feedback, toasts and dialogs that move the way users expect"
+  - "Check your code for slow, linear, layout-shifting or reduced-motion-blind animation"
+  - "Cut people and props out of your own photos, lift a floating emblem and fill the hole behind it"
+  - "Build a cinematic scroll film: cut-out characters in a layered 3D scene with fog and realistic lightning"
+friendly:
+  headline: "Motion that feels designed, not decorated."
+  intro: "Claude picks one motion personality for your app, writes the timing and easing as tokens, applies them to your components, then checks the code for the usual mistakes."
+  ideas:
+    - title: "Make my app feel consistent"
+      text: "One set of durations and curves across every button, card and dialog."
+      say: "Add consistent motion to this app, calm personality"
+    - title: "Fix janky animations"
+      text: "Finds animations that stutter, run too long or ignore reduced motion, and fixes them."
+      say: "My dialogs and list animations feel janky, check and fix the motion"
+    - title: "Make a movie-style scroll page"
+      text: "Scenes change as you scroll, with cut-out characters in a 3D set, fog and real-looking lightning. Flashes stay within safe limits."
+      say: "Build a cinematic scroll page for my film, using the images in ./art"
+  firstTime: "Works on any web project. The checks only need Node. Nothing is downloaded and nothing is sent anywhere."
+demo:
+  url: /examples/storm-and-iron?embed=1
+  embed: true
+  screenshots: []
+  caption: "A cinematic scroll film built with this skill's kit: cut-out characters standing in a layered 3D set, drifting fog, and lightning that branches and flickers like the real thing. On the public site it shows original stand-in art; the owner's licensed images stay local."
+  hint: "Scroll inside the frame. The first scene pushes in while a sigil floats; the cut brings in the storm, with lightning arcing from the eyes. Move your mouse to shift the layers against each other."
+  stepsTitle: "How the film is built"
+  steps:
+    - title: "Story first"
+      text: "Two beats, one change each: a push-in on the first figure, then a cut to the storm. The scroll ranges are written down and checked for gaps before any code."
+    - title: "Cut-outs in depth"
+      text: "Each character is a transparent cut-out placed as a plane in a perspective scene. A sigil floats in front, fog sits in front and behind, so the layers shift against each other."
+    - title: "Lightning that looks real"
+      text: "A fractal channel with thinning forks, a white core inside a blue bloom, and the same channel flickering through return strokes. The fog and characters brighten with each strike."
+    - title: "Safe by default"
+      text: "Flashes stay well under three per second, the screen wash stays faint, and reduced motion shows the same story with no drift, bobbing or lightning. The config declares where every image comes from."
+    - title: "Checked, then shipped"
+      text: "film-check validates the ranges, flash limits, image files and rights; motion-lint checks the rest of the code."

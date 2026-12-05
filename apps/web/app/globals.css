@@ -255,3 +255,12 @@
   border: 0;
   border-top: 1px solid var(--line-strong);
 }
+
+/* Example pages shown inside the skill page frame drop the site chrome. */
+html[data-embed="1"] body > header,
+html[data-embed="1"] body > footer {
+  display: none;
+}
+html[data-embed="1"] main {
+  border: 0;
+}

@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
           { key: "Access-Control-Allow-Origin", value: "*" },
         ],
       },
+      {
+        // The storm-and-iron example runs inside a sandboxed frame with no origin, so its textures and the site fonts
+        // need a CORS header. These are public example assets and fonts.
+        source: "/examples/storm-and-iron/:file*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
+        source: "/_next/static/media/:file*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
     ];
   },
 };

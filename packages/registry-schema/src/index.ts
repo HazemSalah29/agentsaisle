@@ -78,7 +78,7 @@ export const MetaPermissions = z
 /** A demo link: a full URL, or a path on this site such as /demos/<skill>/<name>.html. */
 const DemoUrl = z.union([
   z.url(),
-  z.string().regex(/^\/(?!\/)[\w./-]+$/, "a full URL or a path starting with /"),
+  z.string().regex(/^\/(?!\/)[\w./?=&-]+$/, "a full URL or a path starting with /"),
 ]);
 
 /** A sample video: an .mp4 and its poster image, both in preview/, plus words for people who cannot see or hear it. */
@@ -103,6 +103,10 @@ export const SkillDemo = z
     caption: z.string().min(1).max(900).optional(),
     /** Show the url as an interactive page on the skill page, instead of the screenshots. */
     embed: z.boolean().optional(),
+    /** What to try in an embedded demo. Replaces the default hint above the frame. */
+    hint: z.string().min(1).max(400).optional(),
+    /** Heading above the steps list. Defaults to the arch-visualize wording. */
+    stepsTitle: z.string().min(1).max(80).optional(),
     /** "How it was made", shown as a numbered list under an embedded demo. */
     steps: z
       .array(
@@ -291,6 +295,8 @@ export const RegistrySkill = z.object({
       url: z.string().optional(),
       caption: z.string().optional(),
       embed: z.boolean().optional(),
+      hint: z.string().optional(),
+      stepsTitle: z.string().optional(),
       steps: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
       screenshots: z.array(z.string()),
       video: z
