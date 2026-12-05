@@ -1,6 +1,6 @@
 ---
 name: design-motion-ui
-description: Give a web interface consistent, purposeful motion. Pick a motion personality, generate duration and easing tokens, choreograph entrances, feedback and dialogs, and check the code for slow, linear, layout-shifting or reduced-motion-blind animation. Use when the user asks to animate a UI, add transitions or micro-interactions, fix janky or slow motion, or make motion feel consistent. Do not use for video, Lottie files or full-page scroll storytelling.
+description: Give a web interface consistent, purposeful motion. Pick a motion personality, generate duration and easing tokens, choreograph entrances, feedback and dialogs, and check the code for slow, linear, layout-shifting or reduced-motion-blind animation. Use when the user asks to animate a UI, add transitions or micro-interactions, fix janky or slow motion, or make motion feel consistent. It also builds cinematic scroll-driven pages (a layered 3D film with cut-out characters, fog and realistic lightning). Do not use for video files, Lottie files or a full portfolio site kit.
 disable-model-invocation: true
 model: sonnet
 effort: medium
@@ -17,7 +17,7 @@ Motion explains change: what appeared, what moved, what responded. This skill ch
 
 ## Don't use when
 - They want a rendered video or a Lottie file (use the video skills).
-- They want scroll-driven page storytelling or a portfolio site kit (use `design-motion-portfolio`).
+- They want a ready-made portfolio site kit (use `design-motion-portfolio`).
 - The change is static layout or colour.
 
 ## Steps
@@ -29,6 +29,14 @@ Motion explains change: what appeared, what moved, what responded. This skill ch
 6. Add reduced motion: the generated CSS already shortens durations under `prefers-reduced-motion`; in JS use `useReducedMotion` or `matchMedia`. Keep state changes visible without movement.
 7. Check: `node <skill>/scripts/motion-lint.mjs <src folder>`. Fix every finding or say why it stays. Use `references/troubleshooting.md` for jank.
 
+## Film mode (cinematic scroll page)
+Use when the user wants a movie-style or launch page where scrolling changes scenes. Read `references/film.md` first.
+1. Rights: ask where every image comes from. Never fetch or recreate characters, logos or likenesses from the web. Licensed files are supplied by the user, kept out of git, and named in `rightsNote`. See `references/film-assets.md`.
+2. Write the beats (2 or 3 scenes, one change each) and the scroll ranges. Prepare cut-outs: `subject-mask.mjs` (macOS) then `cutout.mjs`.
+3. Install the kit: `node <skill>/scripts/install-film-kit.mjs --write`. Add `three` yourself.
+4. Write the config (see `assets/film-example.config.json`) and render `<ScrollFilm>`. Lightning rules: `references/lightning.md`; start at half strength.
+5. Check: `node <skill>/scripts/film-check.mjs film.config.json --public ./public`, then `motion-lint.mjs`. Look at stills of every scene on a real GPU if you can.
+
 ## Budget
 <!-- include: _shared/read-budget.md -->
 - Read a reference file only for the step that needs it.
@@ -38,5 +46,6 @@ Motion explains change: what appeared, what moved, what responded. This skill ch
 
 ## Done when
 - `motion-lint` reports clean, or each remaining finding is explained.
+- In film mode: `film-check` is clean, every image has a declared right, flashes stay under 3 per second, and reduced motion shows the story without lightning or drift.
 - Every new animation uses tokens, only transform and opacity, and has a reduced-motion path.
 - Entrances use ease-out, exits use ease-in and are shorter than entrances.

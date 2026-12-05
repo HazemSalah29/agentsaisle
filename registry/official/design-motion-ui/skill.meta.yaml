@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 category: [design]
 clients: [claude-code, codex, cursor]
 runs_scripts: true
@@ -16,6 +16,7 @@ can_do:
   - "Generate duration, easing and stagger tokens as CSS, Tailwind or JSON"
   - "Add entrances, exits, press feedback, toasts and dialogs that move the way users expect"
   - "Check your code for slow, linear, layout-shifting or reduced-motion-blind animation"
+  - "Build a cinematic scroll film: cut-out characters in a layered 3D scene with fog and realistic lightning"
 friendly:
   headline: "Motion that feels designed, not decorated."
   intro: "Claude picks one motion personality for your app, writes the timing and easing as tokens, applies them to your components, then checks the code for the usual mistakes."
@@ -26,6 +27,9 @@ friendly:
     - title: "Fix janky animations"
       text: "Finds animations that stutter, run too long or ignore reduced motion, and fixes them."
       say: "My dialogs and list animations feel janky, check and fix the motion"
+    - title: "Make a movie-style scroll page"
+      text: "Scenes change as you scroll, with cut-out characters in a 3D set, fog and real-looking lightning. Flashes stay within safe limits."
+      say: "Build a cinematic scroll page for my film, using the images in ./art"
   firstTime: "Works on any web project. The checks only need Node. Nothing is downloaded and nothing is sent anywhere."
 demo:
   url: /examples/motion-ui?embed=1

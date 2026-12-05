@@ -1,0 +1,36 @@
+{
+  "rights": "original",
+  "base": "film",
+  "end": [0.84, 0.94],
+  "alts": [
+    "A hooded figure in green fog, eyes glowing, an emblem floating before them",
+    "A caped warrior standing in a blue storm, lightning behind him"
+  ],
+  "scenes": [
+    {
+      "id": "tyrant",
+      "image": "tyrant-cut.png",
+      "size": [736, 1310],
+      "range": [0, 0, 0.3, 0.42],
+      "palette": "green",
+      "eyes": [
+        [410, 243],
+        [528, 262]
+      ],
+      "float": { "image": "emblem.png", "box": [220, 498, 344, 380], "z": 0.75, "bob": 0.12 },
+      "lightning": { "sky": 0 }
+    },
+    {
+      "id": "storm",
+      "image": "warrior-cut.png",
+      "size": [736, 1308],
+      "range": [0.3, 0.42, 0.84, 0.92],
+      "palette": "blue",
+      "eyes": [
+        [299, 347],
+        [352, 347]
+      ],
+      "lightning": { "sky": 0.5, "eyes": 0.5 }
+    }
+  ]
+}
