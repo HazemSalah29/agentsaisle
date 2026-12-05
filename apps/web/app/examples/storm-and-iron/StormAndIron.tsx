@@ -12,6 +12,8 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { LICENSED_ART } from "./art";
+import { createPhotoScene } from "./photo-scene";
 import { createScene, type SceneHandle } from "./scene3d";
 import { PERSONALITIES } from "../../../lib/motion-demo";
 import { Hammer, Tyrant, Warden } from "./art";
@@ -126,7 +128,14 @@ export function StormAndIron() {
   const [gl, setGl] = useState<"pending" | "ok" | "fail">("pending");
   useEffect(() => {
     let dead = false;
-    createScene({ canvas: canvasRef.current as HTMLCanvasElement, reduced })
+    (async () => {
+      const canvas = canvasRef.current as HTMLCanvasElement;
+      // The photo film is tried first (it checks its assets before touching the canvas); then the 3D set.
+      const photo = LICENSED_ART.photos
+        ? await createPhotoScene({ canvas, reduced, base: LICENSED_ART.photos })
+        : null;
+      return photo ?? createScene({ canvas, reduced });
+    })()
       .then((h) => {
         if (dead) return h?.dispose();
         if (!h) return setGl("fail");
@@ -158,7 +167,7 @@ export function StormAndIron() {
   });
   const hr = useTransform(p, [0.5, 0.68], reduced ? [-12, -12] : [620, -12], { ease: enter });
   const eyes = useTransform(p, [0.4, 0.68], [0.1, 1]);
-  const flash = useTransform(p, [0.66, 0.685, 0.76], [0, reduced ? 0 : 0.85, 0]);
+  const flash = useTransform(p, [0.66, 0.685, 0.76], [0, reduced ? 0 : 0.55, 0]);
   const ring = useTransform(p, [0.67, 0.82], [0.2, 3.2]);
   const ringO = useTransform(p, [0.67, 0.7, 0.82], [0, 0.8, 0]);
   const bolts = useTransform(p, [0.3, 0.62, 0.9], [0.15, 1, 0.5]);
