@@ -32,17 +32,17 @@ friendly:
       say: "Build a cinematic scroll page for my film, using the images in ./art"
   firstTime: "Works on any web project. The checks only need Node. Nothing is downloaded and nothing is sent anywhere."
 demo:
-  url: /examples/film?embed=1
+  url: /examples/storm-and-iron?embed=1
   embed: true
   screenshots: []
-  caption: "A cinematic scroll film built with this skill's own kit: cut-out characters standing in a layered 3D set, drifting fog, and lightning that branches and flickers like the real thing. The art is original."
-  hint: "Scroll inside the frame. The first scene pushes in while the sigil floats; the cut brings in the storm, with lightning arcing from the eyes. Move your mouse to shift the layers against each other."
+  caption: "A cinematic scroll film built with this skill's kit: cut-out characters standing in a layered 3D set, drifting fog, and lightning that branches and flickers like the real thing. On the public site it shows original stand-in art; the owner's licensed images stay local."
+  hint: "Scroll inside the frame. The first scene pushes in while a sigil floats; the cut brings in the storm, with lightning arcing from the eyes. Move your mouse to shift the layers against each other."
   stepsTitle: "How the film is built"
   steps:
     - title: "Story first"
-      text: "Two beats, one change each: a push-in on the sovereign, then a cut to the storm. The scroll ranges are written down and checked for gaps before any code."
+      text: "Two beats, one change each: a push-in on the first figure, then a cut to the storm. The scroll ranges are written down and checked for gaps before any code."
     - title: "Cut-outs in depth"
-      text: "Each character is a transparent cut-out placed as a plane in a perspective scene. The sigil floats in front, fog sits in front and behind, so the layers shift against each other."
+      text: "Each character is a transparent cut-out placed as a plane in a perspective scene. A sigil floats in front, fog sits in front and behind, so the layers shift against each other."
     - title: "Lightning that looks real"
       text: "A fractal channel with thinning forks, a white core inside a blue bloom, and the same channel flickering through return strokes. The fog and characters brighten with each strike."
     - title: "Safe by default"

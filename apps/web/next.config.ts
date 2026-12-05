@@ -18,9 +18,9 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // The film example runs inside a sandboxed frame with no origin, so its textures and the site fonts
-        // need a CORS header. These are our own public example images and fonts.
-        source: "/examples/film/:file*",
+        // The storm-and-iron example runs inside a sandboxed frame with no origin, so its textures and the site fonts
+        // need a CORS header. These are public example assets and fonts.
+        source: "/examples/storm-and-iron/:file*",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       },
       {
