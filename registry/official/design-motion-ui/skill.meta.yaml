@@ -1,0 +1,37 @@
+version: 0.1.0
+category: [design]
+clients: [claude-code, codex, cursor]
+runs_scripts: true
+niche: design
+kind: quality
+tier: specialty
+permissions:
+  tools: [Read, Grep, Glob, Edit, Write, Bash]
+  writes_files: true
+  runs_scripts: true
+  network: false
+  needs_api_keys: []
+can_do:
+  - "Choose one motion personality (calm, snappy, playful or premium) and keep it across the whole UI"
+  - "Generate duration, easing and stagger tokens as CSS, Tailwind or JSON"
+  - "Add entrances, exits, press feedback, toasts and dialogs that move the way users expect"
+  - "Check your code for slow, linear, layout-shifting or reduced-motion-blind animation"
+friendly:
+  headline: "Motion that feels designed, not decorated."
+  intro: "Claude picks one motion personality for your app, writes the timing and easing as tokens, applies them to your components, then checks the code for the usual mistakes."
+  ideas:
+    - title: "Make my app feel consistent"
+      text: "One set of durations and curves across every button, card and dialog."
+      say: "Add consistent motion to this app, calm personality"
+    - title: "Fix janky animations"
+      text: "Finds animations that stutter, run too long or ignore reduced motion, and fixes them."
+      say: "My dialogs and list animations feel janky, check and fix the motion"
+  firstTime: "Works on any web project. The checks only need Node. Nothing is downloaded and nothing is sent anywhere."
+demo:
+  screenshots: []
+  video:
+    file: demo.mp4
+    poster: poster.jpg
+    seconds: 10.0
+    alt: "The same screen shown twice. The top version fades everything in at once with linear easing and a dialog that scales from nothing. The bottom version staggers the cards, slides the toast in, presses the button and opens the dialog with short ease-out motion."
+    caption: "Before and after on one screen. Only timing and easing change; the tokens come from the skill's own calm personality."
