@@ -25,7 +25,7 @@ Makes a reel for the user's page from a checked source: five steps, each ending 
 1. First use in a folder: `node <animate-reel>/scripts/studio.mjs doctor`. It prints what is missing (ffmpeg, Chrome, Node, Python packages, Playwright); give the user those lines. Never install anything yourself. Then `node <animate-reel>/scripts/studio.mjs init` makes the studio folder (notes, boards, `03 - export`) without overwriting a file.
 2. Read `00 - notes/context/declared/brand.md`. If `page_name` is empty, run the brand interview: `references/cmd-start.md`. Then read `00 - notes/context/observed/taste.md`, `index.md` and the last lines of `log.md`.
 3. Read `references/chain.md` once: the chain, the question round, bulk prep, the rules that are fixed for every reel and the brand constants.
-4. Ask the question round once (source, mood, look, length, voiceover), then invoke `animate-reel-topic`, `animate-reel-story`, `animate-reel-style`, `animate-reel-storyboard` and `animate-reel-build` with the Skill tool, each only after the user's yes on the one before.
+4. Ask the question round once (source, mood, look, length, sound, voiceover), then invoke `animate-reel-topic`, `animate-reel-story`, `animate-reel-style`, `animate-reel-storyboard` and `animate-reel-build` with the Skill tool, each only after the user's yes on the one before.
 5. After the render, ask what worked and save one lesson to `taste.md` (30 at most). Write the caption (`references/agent-caption-helper.md`). To redo one step, read `status:` in the reel's `script.md`, run that step and every later one.
 
 ## Budget

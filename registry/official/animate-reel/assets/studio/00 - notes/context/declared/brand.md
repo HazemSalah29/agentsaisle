@@ -9,6 +9,7 @@ comment_word:     # The one word you ask people to comment under a reel.
 hashtags:         # The fixed set of hashtags that end every caption.
 content_kinds:    # The kinds of reels you make, as a list. Each kind becomes a tab on your boards.
 voice_id:         # The ElevenLabs voice you picked. Empty until you add a voice.
+music:            # allowed|none. Whether reels may have music made in code. Islamic pages are always none. Empty means ask once.
 ---
 
 # Brand
