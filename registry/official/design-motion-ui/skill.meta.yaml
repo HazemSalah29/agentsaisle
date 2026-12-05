@@ -36,7 +36,7 @@ demo:
   url: /examples/storm-and-iron?embed=1
   embed: true
   screenshots: []
-  caption: "A cinematic scroll film built with this skill's kit: cut-out characters standing in a layered 3D set, drifting fog, and lightning that branches and flickers like the real thing. On the public site it shows original stand-in art; the owner's licensed images stay local."
+  caption: "A cinematic scroll film built with this skill's kit: cut-out characters standing in a layered 3D set, drifting fog, and lightning that branches and flickers like the real thing. The characters are the site owner's own cut-out images; your page uses images you have the rights to."
   hint: "Scroll inside the frame. The first scene pushes in while a sigil floats; the cut brings in the storm, with lightning arcing from the eyes. Move your mouse to shift the layers against each other."
   stepsTitle: "How the film is built"
   steps:

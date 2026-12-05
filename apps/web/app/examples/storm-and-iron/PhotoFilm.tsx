@@ -5,8 +5,8 @@ import { ScrollFilm } from "./kit/ScrollFilm";
 import type { FilmConfig } from "./kit/film-engine";
 
 // The kit in ./kit was installed with the design-motion-ui skill's install-film-kit script, the cut-outs were made with
-// its prep-assets script, and film.config.json is checked with its film-check script. The photos live in a
-// git-ignored folder, so this component is only used when NEXT_PUBLIC_STORM_PHOTOS is set (see page.tsx).
+// its prep-assets script, and film.config.json is checked with its film-check script. The cut-outs are
+// committed in public/examples/storm-and-iron/film.
 const film = config as unknown as FilmConfig & { alts: string[] };
 
 export function PhotoFilm() {

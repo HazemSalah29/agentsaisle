@@ -23,7 +23,7 @@ A part that floats in front of the subject (an emblem, a prop) needs its own PNG
 
 ## Licensed art in a public repository
 
-Keep licensed files in a git-ignored folder and switch them on with an environment variable (the storm-and-iron page uses `NEXT_PUBLIC_STORM_PHOTOS`). With the variable off, show original art or a plain fallback, so the deployed site never carries files you cannot publish.
+Keep licensed files in a git-ignored folder and switch them on with an environment variable. With the variable off, show original art or a plain fallback, so the deployed site never carries files you cannot publish.
 
 ## Do not
 
