@@ -5,7 +5,15 @@ import type { ReactNode } from "react";
  * To use licensed images you supply, put the files in apps/web/public/examples/storm-and-iron/ (git-ignored)
  * and set the paths here, for example: tyrant: "/examples/storm-and-iron/tyrant.png".
  */
-export const LICENSED_ART: { tyrant?: string; warden?: string; hammer?: string } = {};
+export const LICENSED_ART: {
+  tyrant?: string;
+  warden?: string;
+  hammer?: string;
+  /** 3D models (.glb) you supply; they replace the procedural figures in the three.js scene. */
+  tyrantModel?: string;
+  wardenModel?: string;
+  hammerModel?: string;
+} = {};
 
 const STEEL = (id: string) => (
   <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">

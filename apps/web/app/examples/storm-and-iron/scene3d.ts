@@ -277,6 +277,37 @@ export async function createScene({ canvas, reduced }: SceneOptions): Promise<Sc
     billboard(LICENSED_ART.hammer, 1.6, hammer, hHead);
   }
 
+  // ---- licensed 3D models (optional): .glb files you supply replace the procedural figures -------------------------
+  const loadModel = async (
+    url: string,
+    height: number,
+    parent: THREE_NS.Object3D,
+    baseY: number,
+  ) => {
+    try {
+      const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+      const gltf = await new GLTFLoader().loadAsync(url);
+      const model = gltf.scene;
+      const box = new T.Box3().setFromObject(model);
+      const size = box.getSize(new T.Vector3());
+      const k = height / (size.y || 1);
+      model.scale.setScalar(k);
+      const c = box.getCenter(new T.Vector3());
+      model.position.set(-c.x * k, baseY - box.min.y * k, -c.z * k);
+      parent.traverse((o) => ((o as THREE_NS.Mesh).isMesh ? (o.visible = false) : undefined));
+      parent.add(model);
+      model.traverse((o) => {
+        const mat = (o as THREE_NS.Mesh).material;
+        if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => (x.userData.own = true));
+      });
+    } catch {
+      /* the file is missing or unreadable: keep the procedural figure */
+    }
+  };
+  if (LICENSED_ART.tyrantModel) void loadModel(LICENSED_ART.tyrantModel, 4.2, tyrant, -1.9);
+  if (LICENSED_ART.wardenModel) void loadModel(LICENSED_ART.wardenModel, 4.2, warden, -1.9);
+  if (LICENSED_ART.hammerModel) void loadModel(LICENSED_ART.hammerModel, 1.6, hammer, -0.4);
+
   // ---- dust and lightning ------------------------------------------------------------------------------------
   const DUST = 260;
   const dustPos = new Float32Array(DUST * 3);
