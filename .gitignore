@@ -34,6 +34,7 @@ apps/web/public/badges
 # Rendered demo videos stay on the maker's machine: a repository archive over 20 MB cannot be installed with the CLI.
 docs/video/demos/**/*.mp4
 
-# Licensed character art goes here; never commit it.
+# The storm-and-iron example: only the three cut-outs the page plays (film/) are committed; raw sources stay local.
 apps/web/public/examples/storm-and-iron/*
 !apps/web/public/examples/storm-and-iron/.gitkeep
+!apps/web/public/examples/storm-and-iron/film/
