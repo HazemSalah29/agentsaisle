@@ -81,3 +81,146 @@ describe("visual-debug scan", () => {
     expect(out.stdout).toContain("Tweakpane: none");
   });
 });
+
+interface Check {
+  parseArgs(a: string[]): { url: string; widths: number[]; sitemap: boolean; max: number };
+  isLocalUrl(u: string): boolean;
+  routesFromSitemap(x: string): string[];
+  findings(
+    route: string,
+    w: number,
+    r: {
+      scrollWidth: number;
+      width: number;
+      past: string[];
+      pastCount: number;
+      images: string[];
+      noH1: boolean;
+    },
+    errors: string[],
+  ): string[];
+  format(l: string[], pages: number, max?: number): string;
+  run(o: unknown): Promise<{ code: number; text: string }>;
+}
+const loadCheck = () => loadScript<Check>("visual-debug", "scripts/check-page.mjs");
+const clean = { scrollWidth: 390, width: 390, past: [], pastCount: 0, images: [], noH1: false };
+
+describe("visual-debug check-page", () => {
+  it("only allows localhost", async () => {
+    const c = await loadCheck();
+    expect(c.isLocalUrl("http://localhost:3000")).toBe(true);
+    expect(c.isLocalUrl("http://127.0.0.1:8080/x")).toBe(true);
+    expect(c.isLocalUrl("https://example.com")).toBe(false);
+    expect(c.isLocalUrl("http://localhost.example.com")).toBe(false);
+    expect(c.isLocalUrl("file:///etc/passwd")).toBe(false);
+    expect(c.isLocalUrl("nonsense")).toBe(false);
+  });
+
+  it("parses arguments and rejects absurd widths", async () => {
+    const c = await loadCheck();
+    const a = c.parseArgs([
+      "--url",
+      "http://localhost:4000/",
+      "--widths",
+      "320,99999,x,1024",
+      "--sitemap",
+    ]);
+    expect(a.url).toBe("http://localhost:4000");
+    expect(a.widths).toEqual([320, 1024]);
+    expect(a.sitemap).toBe(true);
+    expect(c.parseArgs([]).widths).toEqual([1440, 390]);
+  });
+
+  it("moves sitemap paths onto the local server", async () => {
+    const c = await loadCheck();
+    const xml =
+      "<urlset><url><loc>https://site.example/</loc></url><url><loc>https://site.example/a/b</loc></url><url><loc>https://site.example/a/b</loc></url></urlset>";
+    expect(c.routesFromSitemap(xml)).toEqual(["/", "/a/b"]);
+  });
+
+  it("turns an inspection into findings", async () => {
+    const c = await loadCheck();
+    expect(c.findings("/", 390, clean, [])).toEqual([]);
+    const bad = {
+      ...clean,
+      scrollWidth: 500,
+      past: ["div.card (right 500)"],
+      pastCount: 2,
+      images: ["x.png"],
+      noH1: true,
+    };
+    const f = c.findings("/p", 390, bad, ["http 404 /y"]);
+    expect(f).toHaveLength(4);
+    expect(f[0]).toContain("horizontal scroll");
+    expect(f.join("\n")).toContain("broken image x.png");
+  });
+
+  it("caps the report", async () => {
+    const c = await loadCheck();
+    const many = Array.from({ length: 200 }, (_, i) => `/p${i} @390: no h1`);
+    expect(c.format(many, 400, 40).split("\n")).toHaveLength(40);
+    expect(c.format([], 2)).toContain("no visual bugs found");
+  });
+
+  it("refuses a remote URL without opening a browser", async () => {
+    const c = await loadCheck();
+    const r = await c.run({
+      url: "https://example.com",
+      cwd: os.tmpdir(),
+      widths: [390],
+      ignore: /x/,
+      max: 40,
+    });
+    expect(r.code).toBe(2);
+  });
+});
+
+// Real browser run against a throwaway local page. Skipped when Playwright or Chrome is missing, or in CI.
+describe("visual-debug check-page in a browser", () => {
+  it("finds overflow and a missing h1 on a bad page and passes a good one", async () => {
+    const webDir = path.resolve(__dirname, "..", "..", "apps", "web");
+    let ok = !process.env.CI;
+    if (ok) {
+      try {
+        const { createRequire } = await import("node:module");
+        const pw = createRequire(path.join(webDir, "package.json"))("@playwright/test");
+        const b = await pw.chromium.launch();
+        await b.close();
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) return;
+    const http = await import("node:http");
+    const server = http.createServer((req, res) => {
+      res.setHeader("content-type", "text/html");
+      res.end(
+        req.url === "/bad"
+          ? '<body><div style="width:900px;height:20px;background:red"></div><img src="/missing.png" alt=""></body>'
+          : "<body><h1>Fine</h1><p>ok</p></body>",
+      );
+    });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    const port = (server.address() as { port: number }).port;
+    try {
+      const c = await loadCheck();
+      const base = {
+        url: `http://127.0.0.1:${port}`,
+        cwd: webDir,
+        widths: [390],
+        ignore: /favicon/,
+        max: 40,
+        sitemap: false,
+      };
+      const bad = await c.run({ ...base, routes: ["/bad"] });
+      expect(bad.code).toBe(1);
+      expect(bad.text).toContain("horizontal scroll");
+      expect(bad.text).toContain("no h1");
+      const good = await c.run({ ...base, routes: ["/good"] });
+      expect(good.text).toContain("no visual bugs found");
+      expect(good.code).toBe(0);
+    } finally {
+      server.close();
+    }
+  }, 60000);
+});
